@@ -23,6 +23,8 @@
     .article-number { font-size: 11px; line-height: 1.2; color: #9ca3af; margin-top: 1px; font-weight: 500; }
     .modal-backdrop { background: rgba(0,0,0,0.5); }
     .hidden-force { display: none !important; }
+    .decl-type { background: #f3f4f6; color: #374151; }
+    .decl-type.active { background: #111827; color: #fff; }
     textarea { resize: vertical; }
     .placeholder-chip { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; background: white; color: #111827; font-size: 12px; font-weight: 700; border-radius: 9999px; padding: 8px 12px; cursor: pointer; transition: 0.2s ease; }
     .placeholder-chip:hover { background: #ecfeff; border-color: #06b6d4; color: #0f766e; }
@@ -115,6 +117,7 @@
       <div class="mt-4" id="customerTransactionContainer"></div>
     </div>
 
+    <div id="customerDeclarations" class="hidden mt-6 space-y-2"></div>
     <button id="customerNewSearchBtn" onclick="resetApp()" class="mt-8 w-full py-3 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200 transition">
       New Search
     </button>
@@ -190,12 +193,60 @@
                 class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-lg text-sm whitespace-nowrap transition">
                 Add payment
               </button>
+              <button onclick="openDeclarationModal()"
+                class="px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm whitespace-nowrap transition">
+                Inkoopverklaring tekenen
+              </button>
             </div>
+            <div id="adminDeclarations" class="hidden mt-4 flex flex-wrap gap-2"></div>
           </div>
 
           <!-- OVERVIEW: advertenties / verkocht / transacties -->
           <div id="adminOverviewContainer" class="mt-6 space-y-3"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECLARATION (INKOOPVERKLARING) MODAL -->
+  <div id="declarationModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-2 sm:p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-5 sm:p-6 text-left max-h-[96vh] overflow-y-auto">
+      <div class="flex justify-between items-start mb-4 gap-4">
+        <div>
+          <h3 class="text-xl font-extrabold text-gray-800">Inkoopverklaring</h3>
+          <p id="declModalSubtitle" class="text-sm text-gray-500 mt-1"></p>
+        </div>
+        <button onclick="closeDeclarationModal()" class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <button id="declTypeConsignatie" onclick="setDeclarationType('consignatie')" class="decl-type px-4 py-2 rounded-lg text-sm font-bold">Consignatie</button>
+        <button id="declTypeInkoop" onclick="setDeclarationType('inkoop')" class="decl-type px-4 py-2 rounded-lg text-sm font-bold">Verkoop aan Surfcenter</button>
+      </div>
+      <label class="block text-sm font-bold text-gray-600 mb-2">Producten</label>
+      <div id="declItemList" class="border border-gray-200 rounded-xl divide-y divide-gray-100 mb-4 max-h-64 overflow-y-auto"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="block text-sm font-bold text-gray-600 mb-2">Naam ondertekenaar</label>
+          <input id="declSignerName" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-600 mb-2">Adres <span class="font-normal text-gray-400">(optioneel)</span></label>
+          <input id="declAddress" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+      </div>
+      <p class="text-xs text-gray-500 mb-2 leading-relaxed">Ondergetekende verklaart eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en <span id="declTermsLine"></span></p>
+      <div class="flex items-center justify-between mb-2">
+        <label class="block text-sm font-bold text-gray-600">Handtekening</label>
+        <button onclick="clearSignature()" class="text-xs font-bold text-gray-500 hover:text-gray-800">Wissen</button>
+      </div>
+      <div class="relative select-none" style="-webkit-user-select:none">
+        <canvas id="signatureCanvas" class="w-full h-48 sm:h-56 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50" style="touch-action:none;cursor:crosshair"></canvas>
+        <span id="signatureHint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-gray-300 text-sm font-semibold">Teken hier met vinger of muis</span>
+      </div>
+      <p id="declError" class="hidden text-sm text-red-700 mt-3"></p>
+      <div class="flex gap-3 mt-5">
+        <button onclick="closeDeclarationModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg font-bold text-gray-700">Annuleer</button>
+        <button id="declSaveBtn" onclick="saveDeclaration()" class="flex-1 py-3 bg-black hover:bg-gray-800 rounded-lg font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Tekenen &amp; opslaan</button>
       </div>
     </div>
   </div>
@@ -460,28 +511,28 @@
 
     const UI_STRINGS = {
       NL: {
-        items: 'Items', transactions: 'My Balance', newSearch: 'Nieuw zoeken',
+        items: 'Items', transactions: 'My Balance', newSearch: 'Nieuw zoeken', viewDeclaration: 'Bekijk inkoopverklaring',
         reserved: 'gereserveerd', noItems: 'Geen items gevonden.',
         minPrice: 'Min. prijs', price: 'Prijs',
         soldLabel: 'verkocht', creditFrom: 'Tegoed opgebouwd door:',
         txLabels: { uitbetaling_verzoek: 'Uitbetaling aangevraagd', uitbetaling_gedaan: 'Uitbetaling', aankoop: 'Aankoop met tegoed' }
       },
       EN: {
-        items: 'Items', transactions: 'My Balance', newSearch: 'New Search',
+        items: 'Items', transactions: 'My Balance', newSearch: 'New Search', viewDeclaration: 'View purchase declaration',
         reserved: 'reserved', noItems: 'No items found.',
         minPrice: 'Min. price', price: 'Price',
         soldLabel: 'sold', creditFrom: 'Credit from:',
         txLabels: { uitbetaling_verzoek: 'Payout requested', uitbetaling_gedaan: 'Payout', aankoop: 'Purchase with credit' }
       },
       DE: {
-        items: 'Artikel', transactions: 'My Balance', newSearch: 'Neue Suche',
+        items: 'Artikel', transactions: 'My Balance', newSearch: 'Neue Suche', viewDeclaration: 'Ankaufserkl\u00E4rung ansehen',
         reserved: 'reserviert', noItems: 'Keine Artikel gefunden.',
         minPrice: 'Mindestpreis', price: 'Preis',
         soldLabel: 'verkauft', creditFrom: 'Guthaben aus:',
         txLabels: { uitbetaling_verzoek: 'Auszahlung beantragt', uitbetaling_gedaan: 'Auszahlung', aankoop: 'Kauf mit Guthaben' }
       },
       FR: {
-        items: 'Articles', transactions: 'My Balance', newSearch: 'Nouvelle recherche',
+        items: 'Articles', transactions: 'My Balance', newSearch: 'Nouvelle recherche', viewDeclaration: 'Voir la d\u00E9claration d\u2019achat',
         reserved: 'r\u00E9serv\u00E9', noItems: 'Aucun article trouv\u00E9.',
         minPrice: 'Prix min.', price: 'Prix',
         soldLabel: 'vendu(s)', creditFrom: 'Cr\u00E9dit issu de :',
@@ -515,6 +566,7 @@
     let editingCustomerOriginalNummer = null;
     let editingProductOriginalBarcode = null;
     let draftMode = 'customer';
+    let adminLoginCode = '';
 
     // --- UTILS ----------------------------------------------------------------
 
@@ -859,7 +911,7 @@
           showError((data && data.error) || 'Controleer je login.');
           return;
         }
-        if (data.mode === 'admin') { await openAdminMode(); return; }
+        if (data.mode === 'admin') { adminLoginCode = id; await openAdminMode(); return; }
         renderCustomerView(data.customer || data);
       } catch (e) {
         console.error(e);
@@ -904,6 +956,7 @@
       }
 
       document.getElementById('customerNewSearchBtn').textContent = t(lang, 'newSearch');
+      renderDeclarationButtons(document.getElementById('customerDeclarations'), customer.declarations || [], lang, false);
 
       const container = document.getElementById('productContainer');
       container.innerHTML = '';
@@ -1199,6 +1252,197 @@
       }
 
       renderAdminOverview(selectedCustomer);
+      renderDeclarationButtons(document.getElementById('adminDeclarations'), selectedCustomer.declarations || [], 'NL', true);
+    }
+
+    // --- INKOOPVERKLARING -----------------------------------------------------
+
+    let declType = 'consignatie';
+    let sigHasInk = false;
+    let sigCtx = null;
+
+    function safeDeclUrl(u) {
+      return /^https:\/\/[a-z0-9.-]+\/v\/[a-f0-9]{40}(\.pdf)?$/.test(String(u || '')) ? u : '';
+    }
+
+    function renderDeclarationButtons(container, decls, lang, admin) {
+      container.innerHTML = '';
+      const list = (decls || []).filter(d => safeDeclUrl(d.url));
+      if (!list.length) { container.classList.add('hidden'); return; }
+      container.classList.remove('hidden');
+      list.forEach(d => {
+        const a = document.createElement('a');
+        a.href = safeDeclUrl(d.url);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        const date = formatDate(d.date);
+        if (admin) {
+          a.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700';
+          a.textContent = `\u{1F4C4} ${date} \u00B7 ${d.type === 'inkoop' ? 'verkoop' : 'consignatie'} \u00B7 ${d.count || 0} st.`;
+        } else {
+          a.className = 'flex items-center justify-between gap-3 w-full py-3 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition text-sm';
+          a.innerHTML = `<span class="flex items-center gap-2"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>${escapeHtml(t(lang, 'viewDeclaration'))}</span>${list.length > 1 ? `<span class="text-white/60 text-xs font-semibold">${escapeHtml(date)}</span>` : ''}`;
+        }
+        container.appendChild(a);
+      });
+    }
+
+    function openDeclarationModal() {
+      if (!selectedCustomer) return;
+      if (!adminLoginCode) { alert('Log opnieuw in als admin.'); return; }
+      const declared = new Set();
+      (selectedCustomer.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
+      const items = (selectedCustomer.allItems || selectedCustomer.items || [])
+        .filter(i => String(i.eol || '').toLowerCase() !== 'yes' && !(parseFloat(i.salePrice) > 0));
+      const list = document.getElementById('declItemList');
+      list.innerHTML = '';
+      if (!items.length) list.innerHTML = '<p class="p-3 text-sm text-gray-400 italic">Geen open producten bij deze klant.</p>';
+      items.forEach((item, idx) => {
+        const done = item.barcode && declared.has(String(item.barcode));
+        const row = document.createElement('label');
+        row.className = 'flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-50';
+        row.innerHTML = `
+          <input type="checkbox" class="decl-item w-5 h-5 accent-black" data-idx="${idx}" ${done ? '' : 'checked'}>
+          <span class="flex-1 min-w-0">
+            <span class="block text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.product || '')}</span>
+            <span class="block text-xs text-gray-400">${item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : ''}min ${escapeHtml(formatEuro(item.minPrice))} \u00B7 prijs ${escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">al getekend</span>' : ''}</span>
+          </span>
+          <input type="number" step="1" min="0" class="decl-amount hidden w-24 p-2 rounded-lg border border-gray-300 text-sm text-right" value="${Math.round(parseFloat(item.price) || 0)}" title="Inkoopprijs">`;
+        list.appendChild(row);
+      });
+      list._items = items;
+      document.getElementById('declModalSubtitle').textContent = selectedCustomer.name || '';
+      document.getElementById('declSignerName').value = selectedCustomer.name || '';
+      document.getElementById('declAddress').value = '';
+      document.getElementById('declError').classList.add('hidden');
+      setDeclarationType('consignatie');
+      document.getElementById('declarationModal').classList.remove('hidden');
+      initSignaturePad();
+    }
+
+    function closeDeclarationModal() {
+      document.getElementById('declarationModal').classList.add('hidden');
+    }
+
+    function setDeclarationType(type) {
+      declType = type === 'inkoop' ? 'inkoop' : 'consignatie';
+      document.getElementById('declTypeConsignatie').classList.toggle('active', declType === 'consignatie');
+      document.getElementById('declTypeInkoop').classList.toggle('active', declType === 'inkoop');
+      document.querySelectorAll('#declItemList .decl-amount').forEach(el => el.classList.toggle('hidden', declType !== 'inkoop'));
+      document.getElementById('declTermsLine').textContent = declType === 'inkoop'
+        ? 'verkoopt en draagt ze over aan Surfcenter voor de vermelde inkoopprijs.'
+        : 'geeft ze in consignatie aan Surfcenter: verkoop voor minimaal de minimumprijs, uitbetaling 80% (geld) of 90% (tegoed) van de verkoopprijs.';
+    }
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      sigCtx = canvas.getContext('2d');
+      sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      sigCtx.strokeStyle = '#111827';
+      clearSignature();
+      if (canvas._bound) return;
+      canvas._bound = true;
+      let drawing = false, last = null;
+      const pos = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        drawing = true; last = pos(e);
+        sigCtx.beginPath(); sigCtx.arc(last.x, last.y, 1.1, 0, Math.PI * 2); sigCtx.fillStyle = '#111827'; sigCtx.fill();
+        markInk();
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drawing) return;
+        e.preventDefault();
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        events.forEach(ev => {
+          const p = pos(ev);
+          sigCtx.beginPath(); sigCtx.moveTo(last.x, last.y);
+          const mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2;
+          sigCtx.quadraticCurveTo(last.x, last.y, mx, my); sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+          last = p;
+        });
+      });
+      const stop = () => { drawing = false; last = null; };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+      canvas.addEventListener('pointerleave', stop);
+    }
+
+    function markInk() {
+      sigHasInk = true;
+      document.getElementById('signatureHint').classList.add('hidden');
+    }
+
+    function clearSignature() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (sigCtx) sigCtx.clearRect(0, 0, canvas.width, canvas.height);
+      sigHasInk = false;
+      document.getElementById('signatureHint').classList.remove('hidden');
+    }
+
+    function signaturePngTrimmed() {
+      // bijsnijden tot de getekende lijnen + marge, op witte achtergrond
+      const src = document.getElementById('signatureCanvas');
+      const { width: w, height: h } = src;
+      const data = src.getContext('2d').getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return '';
+      const pad = 16;
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+      const out = document.createElement('canvas');
+      out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+      const c = out.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height);
+      c.drawImage(src, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png');
+    }
+
+    async function saveDeclaration() {
+      const err = document.getElementById('declError');
+      err.classList.add('hidden');
+      const list = document.getElementById('declItemList');
+      const items = [];
+      list.querySelectorAll('label').forEach(row => {
+        const cb = row.querySelector('.decl-item');
+        if (!cb || !cb.checked) return;
+        const it = list._items[+cb.dataset.idx];
+        items.push({ barcode: it.barcode || '', product: it.product || '', minPrice: it.minPrice || 0, price: it.price || 0,
+                     amount: declType === 'inkoop' ? (parseFloat(row.querySelector('.decl-amount').value) || 0) : '' });
+      });
+      const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
+      if (!items.length) return showErr('Selecteer minimaal \u00E9\u00E9n product.');
+      if (!sigHasInk) return showErr('Laat de klant eerst tekenen.');
+      const signerName = document.getElementById('declSignerName').value.trim();
+      if (!signerName) return showErr('Vul de naam van de ondertekenaar in.');
+      const btn = document.getElementById('declSaveBtn');
+      btn.disabled = true; btn.textContent = 'Opslaan\u2026';
+      try {
+        const res = await postData({
+          action: 'saveDeclaration', adminCode: adminLoginCode,
+          customerName: selectedCustomer.name, type: declType, signerName,
+          address: document.getElementById('declAddress').value.trim(),
+          items, signaturePng: signaturePngTrimmed()
+        });
+        if (!res || !res.success) throw new Error((res && res.error) || 'Opslaan mislukt');
+        closeDeclarationModal();
+        await refreshSelectedCustomer();
+        if (safeDeclUrl(res.url)) window.open(res.url, '_blank', 'noopener');
+      } catch (e) {
+        showErr(e.message || String(e));
+      } finally {
+        btn.disabled = false; btn.innerHTML = 'Tekenen &amp; opslaan';
+      }
     }
 
     async function refreshSelectedCustomer() {
@@ -1646,6 +1890,7 @@
 
     function closeProductEditor() {
       document.getElementById('productEditorModal').classList.add('hidden');
+      document.getElementById('declarationModal').classList.add('hidden');
     }
 
     async function saveProduct() {
