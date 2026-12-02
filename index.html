@@ -118,6 +118,10 @@
     </div>
 
     <div id="customerDeclarations" class="hidden mt-6 space-y-2"></div>
+    <div id="customerActions" class="hidden mt-3 grid grid-flow-col auto-cols-fr gap-2">
+      <span id="customerSignDecl" class="hidden min-w-0"><button onclick="openDeclarationModal(true)" class="w-full inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="customerSignDeclLabel"></span></button></span>
+      <button onclick="openEmailModal()" class="min-w-0 inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span id="customerEmailBtnLabel"></span></button>
+    </div>
     <button id="customerNewSearchBtn" onclick="resetApp()" class="mt-8 w-full py-3 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200 transition">
       New Search
     </button>
@@ -209,35 +213,51 @@
   </div>
 
   <!-- DECLARATION (INKOOPVERKLARING) MODAL -->
+  <div id="emailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 text-left">
+      <div class="flex justify-between items-start mb-4 gap-4">
+        <h3 id="emailModalTitle" class="text-xl font-extrabold text-gray-800"></h3>
+        <button onclick="closeEmailModal()" class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <p id="emailModalCurrent" class="text-sm text-gray-500 mb-3 break-all"></p>
+      <input id="emailModalInput" type="email" autocomplete="email" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+      <p id="emailModalError" class="hidden text-sm text-red-700 mt-3"></p>
+      <div class="flex gap-3 mt-5">
+        <button id="emailModalCancel" onclick="closeEmailModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg font-bold text-gray-700"></button>
+        <button id="emailModalSave" onclick="saveCustomerEmail()" class="flex-1 py-3 bg-black hover:bg-gray-800 rounded-lg font-bold text-white disabled:opacity-40"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="declarationModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-2 sm:p-4">
     <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-5 sm:p-6 text-left max-h-[96vh] overflow-y-auto">
       <div class="flex justify-between items-start mb-4 gap-4">
         <div>
-          <h3 class="text-xl font-extrabold text-gray-800">Inkoopverklaring</h3>
+          <h3 id="declTitle" class="text-xl font-extrabold text-gray-800">Inkoopverklaring</h3>
           <p id="declModalSubtitle" class="text-sm text-gray-500 mt-1"></p>
         </div>
         <button onclick="closeDeclarationModal()" class="text-gray-400 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
       </div>
-      <div class="flex gap-2 mb-4">
+      <div id="declTypeWrap" class="flex gap-2 mb-4">
         <button id="declTypeConsignatie" onclick="setDeclarationType('consignatie')" class="decl-type px-4 py-2 rounded-lg text-sm font-bold">Consignatie</button>
         <button id="declTypeInkoop" onclick="setDeclarationType('inkoop')" class="decl-type px-4 py-2 rounded-lg text-sm font-bold">Verkoop aan Surfcenter</button>
       </div>
-      <label class="block text-sm font-bold text-gray-600 mb-2">Producten</label>
+      <label id="declLblProducts" class="block text-sm font-bold text-gray-600 mb-2">Producten</label>
       <div id="declItemList" class="border border-gray-200 rounded-xl divide-y divide-gray-100 mb-4 max-h-64 overflow-y-auto"></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         <div>
-          <label class="block text-sm font-bold text-gray-600 mb-2">Naam ondertekenaar</label>
+          <label id="declLblSigner" class="block text-sm font-bold text-gray-600 mb-2">Naam ondertekenaar</label>
           <input id="declSignerName" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
         </div>
         <div>
-          <label class="block text-sm font-bold text-gray-600 mb-2">Adres <span class="font-normal text-gray-400">(optioneel)</span></label>
+          <label id="declLblAddress" class="block text-sm font-bold text-gray-600 mb-2">Adres (optioneel)</label>
           <input id="declAddress" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
         </div>
       </div>
-      <p class="text-xs text-gray-500 mb-2 leading-relaxed">Ondergetekende verklaart eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en <span id="declTermsLine"></span></p>
+      <p class="text-xs text-gray-500 mb-2 leading-relaxed"><span id="declIntro"></span> <span id="declTermsLine"></span></p>
       <div class="flex items-center justify-between mb-2">
-        <label class="block text-sm font-bold text-gray-600">Handtekening</label>
-        <button onclick="clearSignature()" class="text-xs font-bold text-gray-500 hover:text-gray-800">Wissen</button>
+        <label id="declLblSig" class="block text-sm font-bold text-gray-600">Handtekening</label>
+        <button id="declClearBtn" onclick="clearSignature()" class="text-xs font-bold text-gray-500 hover:text-gray-800">Wissen</button>
       </div>
       <div class="relative select-none" style="-webkit-user-select:none">
         <canvas id="signatureCanvas" class="w-full h-48 sm:h-56 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50" style="touch-action:none;cursor:crosshair"></canvas>
@@ -245,7 +265,7 @@
       </div>
       <p id="declError" class="hidden text-sm text-red-700 mt-3"></p>
       <div class="flex gap-3 mt-5">
-        <button onclick="closeDeclarationModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg font-bold text-gray-700">Annuleer</button>
+        <button id="declCancelBtn" onclick="closeDeclarationModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 rounded-lg font-bold text-gray-700">Annuleer</button>
         <button id="declSaveBtn" onclick="saveDeclaration()" class="flex-1 py-3 bg-black hover:bg-gray-800 rounded-lg font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Tekenen &amp; opslaan</button>
       </div>
     </div>
@@ -511,28 +531,28 @@
 
     const UI_STRINGS = {
       NL: {
-        items: 'Items', transactions: 'My Balance', newSearch: 'Nieuw zoeken', viewDeclaration: 'Bekijk inkoopverklaring',
+        items: 'Items', transactions: 'My Balance', newSearch: 'Nieuw zoeken', viewDeclaration: 'Bekijk inkoopverklaring', viewDeclarations: 'Bekijk inkoopverklaringen',
         reserved: 'gereserveerd', noItems: 'Geen items gevonden.',
         minPrice: 'Min. prijs', price: 'Prijs',
         soldLabel: 'verkocht', creditFrom: 'Tegoed opgebouwd door:',
         txLabels: { uitbetaling_verzoek: 'Uitbetaling aangevraagd', uitbetaling_gedaan: 'Uitbetaling', aankoop: 'Aankoop met tegoed' }
       },
       EN: {
-        items: 'Items', transactions: 'My Balance', newSearch: 'New Search', viewDeclaration: 'View purchase declaration',
+        items: 'Items', transactions: 'My Balance', newSearch: 'New Search', viewDeclaration: 'View purchase declaration', viewDeclarations: 'View purchase declarations',
         reserved: 'reserved', noItems: 'No items found.',
         minPrice: 'Min. price', price: 'Price',
         soldLabel: 'sold', creditFrom: 'Credit from:',
         txLabels: { uitbetaling_verzoek: 'Payout requested', uitbetaling_gedaan: 'Payout', aankoop: 'Purchase with credit' }
       },
       DE: {
-        items: 'Artikel', transactions: 'My Balance', newSearch: 'Neue Suche', viewDeclaration: 'Ankaufserkl\u00E4rung ansehen',
+        items: 'Artikel', transactions: 'My Balance', newSearch: 'Neue Suche', viewDeclaration: 'Ankaufserkl\u00E4rung ansehen', viewDeclarations: 'Ankaufserkl\u00E4rungen ansehen',
         reserved: 'reserviert', noItems: 'Keine Artikel gefunden.',
         minPrice: 'Mindestpreis', price: 'Preis',
         soldLabel: 'verkauft', creditFrom: 'Guthaben aus:',
         txLabels: { uitbetaling_verzoek: 'Auszahlung beantragt', uitbetaling_gedaan: 'Auszahlung', aankoop: 'Kauf mit Guthaben' }
       },
       FR: {
-        items: 'Articles', transactions: 'My Balance', newSearch: 'Nouvelle recherche', viewDeclaration: 'Voir la d\u00E9claration d\u2019achat',
+        items: 'Articles', transactions: 'My Balance', newSearch: 'Nouvelle recherche', viewDeclaration: 'Voir la d\u00E9claration d\u2019achat', viewDeclarations: 'Voir les d\u00E9clarations d\u2019achat',
         reserved: 'r\u00E9serv\u00E9', noItems: 'Aucun article trouv\u00E9.',
         minPrice: 'Prix min.', price: 'Prix',
         soldLabel: 'vendu(s)', creditFrom: 'Cr\u00E9dit issu de :',
@@ -567,6 +587,9 @@
     let editingProductOriginalBarcode = null;
     let draftMode = 'customer';
     let adminLoginCode = '';
+    let customerLoginCode = '';
+    let currentCustomer = null;
+    let declCustomerMode = false;
 
     // --- UTILS ----------------------------------------------------------------
 
@@ -912,6 +935,7 @@
           return;
         }
         if (data.mode === 'admin') { adminLoginCode = id; await openAdminMode(); return; }
+        customerLoginCode = id;
         renderCustomerView(data.customer || data);
       } catch (e) {
         console.error(e);
@@ -956,7 +980,13 @@
       }
 
       document.getElementById('customerNewSearchBtn').textContent = t(lang, 'newSearch');
+      currentCustomer = customer;
       renderDeclarationButtons(document.getElementById('customerDeclarations'), customer.declarations || [], lang, false);
+      const signWrap = document.getElementById('customerSignDecl');
+      document.getElementById('customerSignDeclLabel').textContent = declT(lang, 'signBtn');
+      document.getElementById('customerEmailBtnLabel').textContent = declT(lang, 'emailBtn');
+      signWrap.classList.toggle('hidden', !(customerLoginCode && openDeclItems(customer, true).length));
+      document.getElementById('customerActions').classList.toggle('hidden', !customerLoginCode);
 
       const container = document.getElementById('productContainer');
       container.innerHTML = '';
@@ -1261,6 +1291,39 @@
     let sigHasInk = false;
     let sigCtx = null;
 
+    const DECL_UI = {
+      NL: { title: 'Inkoopverklaring', signBtn: 'Verklaring tekenen', products: 'Producten', signer: 'Naam ondertekenaar',
+            address: 'Adres (optioneel)', signature: 'Handtekening', clear: 'Wissen', hint: 'Teken hier met vinger of muis',
+            cancel: 'Annuleer', save: 'Tekenen & opslaan', saving: 'Opslaan…', price: 'prijs', signed: 'al getekend',
+            noItems: 'Geen open producten.',
+            intro: 'Ondergetekende verklaart eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en',
+            termsC: 'geeft ze in consignatie aan Surfcenter: verkoop voor minimaal de minimumprijs, uitbetaling 80% (geld) of 90% (tegoed) van de verkoopprijs.',
+            termsI: 'verkoopt en draagt ze over aan Surfcenter voor de vermelde inkoopprijs.',
+            errItems: 'Selecteer minimaal één product.', errSig: 'Eerst tekenen a.u.b.', errName: 'Vul de naam van de ondertekenaar in.', errSave: 'Opslaan mislukt',
+            emailBtn: 'E-mail wijzigen', emailTitle: 'E-mailadres wijzigen', emailNow: 'Huidig adres:', emailSave: 'Opslaan', emailBad: 'Vul een geldig e-mailadres in.', emailOk: 'E-mailadres opgeslagen.' },
+      EN: { title: 'Purchase declaration', signBtn: 'Sign declaration', products: 'Products', signer: 'Name of signatory',
+            address: 'Address (optional)', signature: 'Signature', clear: 'Clear', hint: 'Sign here with your finger or mouse',
+            cancel: 'Cancel', save: 'Sign & save', saving: 'Saving…', price: 'price', signed: 'already signed',
+            noItems: 'No open products.',
+            intro: 'The undersigned declares to be the owner of these goods, that they have not been stolen or unlawfully obtained and are free of third-party rights, and',
+            termsC: 'hands them over on consignment to Surfcenter: sold for at least the minimum price, payout 80% (money) or 90% (store credit) of the sale price.',
+            termsI: 'sells and transfers them to Surfcenter for the stated purchase price.',
+            errItems: 'Select at least one product.', errSig: 'Please sign first.', errName: 'Please enter the name of the signatory.', errSave: 'Saving failed',
+            emailBtn: 'Change email', emailTitle: 'Change email address', emailNow: 'Current address:', emailSave: 'Save', emailBad: 'Please enter a valid email address.', emailOk: 'Email address saved.' }
+    };
+    function declT(lang, key) {
+      const l = String(lang || '').toUpperCase().trim();
+      return (DECL_UI[l] || DECL_UI.EN)[key] || DECL_UI.EN[key] || key;
+    }
+
+    function openDeclItems(cust, onlyUnsigned) {
+      const declared = new Set();
+      (cust.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
+      return (cust.allItems || cust.items || [])
+        .filter(i => String(i.eol || '').toLowerCase() !== 'yes' && !(parseFloat(i.salePrice) > 0))
+        .filter(i => !onlyUnsigned || (i.barcode && !declared.has(String(i.barcode))));
+    }
+
     function safeDeclUrl(u) {
       return /^https:\/\/[a-z0-9.-]+\/v\/[a-f0-9]{40}(\.pdf)?$/.test(String(u || '')) ? u : '';
     }
@@ -1270,6 +1333,24 @@
       const list = (decls || []).filter(d => safeDeclUrl(d.url));
       if (!list.length) { container.classList.add('hidden'); return; }
       container.classList.remove('hidden');
+      const fileIcon = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>';
+      if (!admin && list.length > 1) {
+        const det = document.createElement('details');
+        det.className = 'rounded-lg bg-black text-white overflow-hidden';
+        det.innerHTML = `<summary class="flex items-center justify-between gap-3 py-3 px-4 cursor-pointer font-bold text-sm list-none"><span class="flex items-center gap-2">${fileIcon}${escapeHtml(t(lang, 'viewDeclarations'))}</span><span class="text-white/60 text-xs font-semibold">${list.length} ▾</span></summary>`;
+        const ul = document.createElement('div');
+        ul.className = 'bg-white text-gray-900 divide-y divide-gray-100 border border-black border-t-0 rounded-b-lg';
+        list.forEach(d => {
+          const a = document.createElement('a');
+          a.href = safeDeclUrl(d.url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.className = 'flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-gray-50';
+          a.innerHTML = `<span class="font-semibold">${escapeHtml(formatDate(d.date))}</span><span class="text-xs text-gray-400">${d.count || 0} × →</span>`;
+          ul.appendChild(a);
+        });
+        det.appendChild(ul);
+        container.appendChild(det);
+        return;
+      }
       list.forEach(d => {
         const a = document.createElement('a');
         a.href = safeDeclUrl(d.url);
@@ -1281,38 +1362,48 @@
           a.textContent = `\u{1F4C4} ${date} \u00B7 ${d.type === 'inkoop' ? 'verkoop' : 'consignatie'} \u00B7 ${d.count || 0} st.`;
         } else {
           a.className = 'flex items-center justify-between gap-3 w-full py-3 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition text-sm';
-          a.innerHTML = `<span class="flex items-center gap-2"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>${escapeHtml(t(lang, 'viewDeclaration'))}</span>${list.length > 1 ? `<span class="text-white/60 text-xs font-semibold">${escapeHtml(date)}</span>` : ''}`;
+          a.innerHTML = `<span class="flex items-center gap-2"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>${escapeHtml(t(lang, 'viewDeclaration'))}</span>`;
         }
         container.appendChild(a);
       });
     }
 
-    function openDeclarationModal() {
-      if (!selectedCustomer) return;
-      if (!adminLoginCode) { alert('Log opnieuw in als admin.'); return; }
+    function openDeclarationModal(customerMode) {
+      declCustomerMode = !!customerMode;
+      const cust = declCustomerMode ? currentCustomer : selectedCustomer;
+      if (!cust) return;
+      if (!declCustomerMode && !adminLoginCode) { alert('Log opnieuw in als admin.'); return; }
+      if (declCustomerMode && !customerLoginCode) return;
+      const L = declCustomerMode ? String(cust.language || 'EN').toUpperCase().trim() : 'NL';
       const declared = new Set();
-      (selectedCustomer.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
-      const items = (selectedCustomer.allItems || selectedCustomer.items || [])
-        .filter(i => String(i.eol || '').toLowerCase() !== 'yes' && !(parseFloat(i.salePrice) > 0));
+      (cust.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
+      const items = openDeclItems(cust, declCustomerMode);
       const list = document.getElementById('declItemList');
       list.innerHTML = '';
-      if (!items.length) list.innerHTML = '<p class="p-3 text-sm text-gray-400 italic">Geen open producten bij deze klant.</p>';
+      list._lang = L;
+      if (!items.length) list.innerHTML = `<p class="p-3 text-sm text-gray-400 italic">${escapeHtml(declT(L, 'noItems'))}</p>`;
+      const isDone = it => !!(it.barcode && declared.has(String(it.barcode)));
+      items.sort((x, y) => isDone(x) - isDone(y));
       items.forEach((item, idx) => {
-        const done = item.barcode && declared.has(String(item.barcode));
+        const done = isDone(item);
         const row = document.createElement('label');
-        row.className = 'flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-50';
+        row.className = done ? 'flex items-center gap-3 p-3 opacity-50 cursor-default' : 'flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-50';
         row.innerHTML = `
-          <input type="checkbox" class="decl-item w-5 h-5 accent-black" data-idx="${idx}" ${done ? '' : 'checked'}>
+          <input type="checkbox" class="decl-item w-5 h-5 accent-black" data-idx="${idx}" ${done ? 'disabled' : 'checked'}>
           <span class="flex-1 min-w-0">
             <span class="block text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.product || '')}</span>
-            <span class="block text-xs text-gray-400">${item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : ''}min ${escapeHtml(formatEuro(item.minPrice))} \u00B7 prijs ${escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">al getekend</span>' : ''}</span>
+            <span class="block text-xs text-gray-400">${item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : ''}min ${escapeHtml(formatEuro(item.minPrice))} \u00B7 ${declT(L, 'price')} ${escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">' + declT(L, 'signed') + '</span>' : ''}</span>
           </span>
-          <input type="number" step="1" min="0" class="decl-amount hidden w-24 p-2 rounded-lg border border-gray-300 text-sm text-right" value="${Math.round(parseFloat(item.price) || 0)}" title="Inkoopprijs">`;
+          <input type="number" step="1" min="0" class="decl-amount${done ? ' decl-done' : ''} hidden w-24 p-2 rounded-lg border border-gray-300 text-sm text-right" value="${Math.round(parseFloat(item.price) || 0)}" title="Inkoopprijs">`;
         list.appendChild(row);
       });
       list._items = items;
-      document.getElementById('declModalSubtitle').textContent = selectedCustomer.name || '';
-      document.getElementById('declSignerName').value = selectedCustomer.name || '';
+      document.getElementById('declModalSubtitle').textContent = cust.name || '';
+      document.getElementById('declSignerName').value = cust.name || '';
+      [['declTitle','title'],['declLblProducts','products'],['declLblSigner','signer'],['declLblAddress','address'],['declLblSig','signature'],
+       ['declClearBtn','clear'],['signatureHint','hint'],['declCancelBtn','cancel'],['declSaveBtn','save'],['declIntro','intro']]
+        .forEach(([id, k]) => { document.getElementById(id).textContent = declT(L, k); });
+      document.getElementById('declTypeWrap').classList.toggle('hidden', declCustomerMode);
       document.getElementById('declAddress').value = '';
       document.getElementById('declError').classList.add('hidden');
       setDeclarationType('consignatie');
@@ -1324,14 +1415,52 @@
       document.getElementById('declarationModal').classList.add('hidden');
     }
 
+    function openEmailModal() {
+      if (!currentCustomer || !customerLoginCode) return;
+      const L = String(currentCustomer.language || 'EN').toUpperCase().trim();
+      document.getElementById('emailModalTitle').textContent = declT(L, 'emailTitle');
+      document.getElementById('emailModalCurrent').textContent = currentCustomer.email ? declT(L, 'emailNow') + ' ' + currentCustomer.email : '';
+      document.getElementById('emailModalCancel').textContent = declT(L, 'cancel');
+      document.getElementById('emailModalSave').textContent = declT(L, 'emailSave');
+      const inp = document.getElementById('emailModalInput');
+      inp.value = currentCustomer.email || '';
+      document.getElementById('emailModalError').classList.add('hidden');
+      document.getElementById('emailModal').classList.remove('hidden');
+      inp.focus();
+    }
+
+    function closeEmailModal() {
+      document.getElementById('emailModal').classList.add('hidden');
+    }
+
+    async function saveCustomerEmail() {
+      const L = String((currentCustomer && currentCustomer.language) || 'EN').toUpperCase().trim();
+      const err = document.getElementById('emailModalError');
+      const email = document.getElementById('emailModalInput').value.trim().toLowerCase();
+      err.classList.add('hidden');
+      if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) { err.textContent = declT(L, 'emailBad'); err.classList.remove('hidden'); return; }
+      const btn = document.getElementById('emailModalSave');
+      btn.disabled = true; btn.textContent = declT(L, 'saving');
+      try {
+        const res = await postData({ action: 'updateEmail', loginCode: customerLoginCode, email });
+        if (!res || !res.success) throw new Error(res && res.error === 'Invalid email' ? declT(L, 'emailBad') : ((res && res.error) || declT(L, 'errSave')));
+        currentCustomer.email = res.email || email;
+        closeEmailModal();
+        alert(declT(L, 'emailOk'));
+      } catch (e) {
+        err.textContent = e.message || String(e); err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = declT(L, 'emailSave');
+      }
+    }
+
     function setDeclarationType(type) {
       declType = type === 'inkoop' ? 'inkoop' : 'consignatie';
       document.getElementById('declTypeConsignatie').classList.toggle('active', declType === 'consignatie');
       document.getElementById('declTypeInkoop').classList.toggle('active', declType === 'inkoop');
-      document.querySelectorAll('#declItemList .decl-amount').forEach(el => el.classList.toggle('hidden', declType !== 'inkoop'));
-      document.getElementById('declTermsLine').textContent = declType === 'inkoop'
-        ? 'verkoopt en draagt ze over aan Surfcenter voor de vermelde inkoopprijs.'
-        : 'geeft ze in consignatie aan Surfcenter: verkoop voor minimaal de minimumprijs, uitbetaling 80% (geld) of 90% (tegoed) van de verkoopprijs.';
+      document.querySelectorAll('#declItemList .decl-amount').forEach(el => el.classList.toggle('hidden', declType !== 'inkoop' || el.classList.contains('decl-done')));
+      const L = document.getElementById('declItemList')._lang || 'NL';
+      document.getElementById('declTermsLine').textContent = declT(L, declType === 'inkoop' ? 'termsI' : 'termsC');
     }
 
     function initSignaturePad() {
@@ -1415,33 +1544,43 @@
       const items = [];
       list.querySelectorAll('label').forEach(row => {
         const cb = row.querySelector('.decl-item');
-        if (!cb || !cb.checked) return;
+        if (!cb || !cb.checked || cb.disabled) return;
         const it = list._items[+cb.dataset.idx];
         items.push({ barcode: it.barcode || '', product: it.product || '', minPrice: it.minPrice || 0, price: it.price || 0,
                      amount: declType === 'inkoop' ? (parseFloat(row.querySelector('.decl-amount').value) || 0) : '' });
       });
+      const L = list._lang || 'NL';
       const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
-      if (!items.length) return showErr('Selecteer minimaal \u00E9\u00E9n product.');
-      if (!sigHasInk) return showErr('Laat de klant eerst tekenen.');
+      if (!items.length) return showErr(declT(L, 'errItems'));
+      if (!sigHasInk) return showErr(declT(L, 'errSig'));
       const signerName = document.getElementById('declSignerName').value.trim();
-      if (!signerName) return showErr('Vul de naam van de ondertekenaar in.');
+      if (!signerName) return showErr(declT(L, 'errName'));
       const btn = document.getElementById('declSaveBtn');
-      btn.disabled = true; btn.textContent = 'Opslaan\u2026';
+      btn.disabled = true; btn.textContent = declT(L, 'saving');
+      // venster direct openen (popup-blokkers), daarna naar het document sturen
+      const win = window.open('', '_blank');
       try {
-        const res = await postData({
-          action: 'saveDeclaration', adminCode: adminLoginCode,
-          customerName: selectedCustomer.name, type: declType, signerName,
+        const base = { action: 'saveDeclaration', signerName,
           address: document.getElementById('declAddress').value.trim(),
-          items, signaturePng: signaturePngTrimmed()
-        });
-        if (!res || !res.success) throw new Error((res && res.error) || 'Opslaan mislukt');
+          items, signaturePng: signaturePngTrimmed() };
+        const res = await postData(declCustomerMode
+          ? Object.assign(base, { loginCode: customerLoginCode, type: 'consignatie' })
+          : Object.assign(base, { adminCode: adminLoginCode, customerName: selectedCustomer.name, type: declType }));
+        if (!res || !res.success) throw new Error((res && res.error) || declT(L, 'errSave'));
         closeDeclarationModal();
-        await refreshSelectedCustomer();
-        if (safeDeclUrl(res.url)) window.open(res.url, '_blank', 'noopener');
+        if (safeDeclUrl(res.url) && win) win.location.href = res.url; else if (win) win.close();
+        if (declCustomerMode) {
+          const r = await fetch(`${APPS_SCRIPT_URL}?action=login&id=${encodeURIComponent(customerLoginCode)}`);
+          const data = await parseResponse(r);
+          if (data && data.customer) renderCustomerView(data.customer);
+        } else {
+          await refreshSelectedCustomer();
+        }
       } catch (e) {
+        if (win) win.close();
         showErr(e.message || String(e));
       } finally {
-        btn.disabled = false; btn.innerHTML = 'Tekenen &amp; opslaan';
+        btn.disabled = false; btn.textContent = declT(L, 'save');
       }
     }
 
@@ -1926,6 +2065,9 @@
     }
 
     function resetApp() {
+      customerLoginCode = ''; currentCustomer = null; adminLoginCode = '';
+      document.getElementById('customerActions').classList.add('hidden');
+      document.getElementById('emailModal').classList.add('hidden');
       document.getElementById('saldoMessage').classList.add('hidden');
       document.getElementById('adminScreen').classList.add('hidden');
       document.getElementById('adminDetail').classList.add('hidden');
