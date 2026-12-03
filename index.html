@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
-  <script>(function(){var h=document.documentElement;h.classList.toggle('sc-dark',h.dataset.theme==='dark');function w(){var b=document.body;if(!b)return;new MutationObserver(function(){h.classList.toggle('sc-dark',b.classList.contains('dark-theme'));}).observe(b,{attributes:true,attributeFilter:['class']});}if(document.body)w();else document.addEventListener('DOMContentLoaded',w);})();</script>
+  <script>(function(){var h=document.documentElement;h.classList.toggle('sc-dark',h.dataset.theme==='dark');function w(){var b=document.body;if(!b)return;new MutationObserver(function(){var d=b.classList.contains('dark-theme');h.classList.toggle('sc-dark',d);if(h.dataset.theme)h.dataset.theme=d?'dark':'light';}).observe(b,{attributes:true,attributeFilter:['class']});}if(document.body)w();else document.addEventListener('DOMContentLoaded',w);})();</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -108,28 +108,28 @@
       #scApp #adminEmptyState { display: none !important; }
       #scApp input:not([type=checkbox]):not([type=radio]):not([type=file]), #scApp select, #scApp textarea { font-size: 16px !important; }
     }
-    html.sc-dark #scApp { color-scheme: dark; color: #e6edf3; }
-    html.sc-dark body { background-color: #0d1117; }
+    html.sc-dark #scApp { color-scheme: dark; color: #f5f5f5; }
+    html.sc-dark body { background-color: #000000; }
     html.sc-dark #scApp #loginCode { background-color: #fff !important; color: #111827 !important; }
-    html.sc-dark #scApp #inputScreen { box-shadow: 0 0 0 1px #30363d, 0 25px 50px -12px rgba(0,0,0,.6); }
-    html.sc-dark #scApp .bg-white { background-color: #161b22 !important; }
-    html.sc-dark #scApp .bg-gray-50 { background-color: #12171e !important; }
-    html.sc-dark #scApp .bg-gray-100 { background-color: #21262d !important; }
-    html.sc-dark #scApp .bg-gray-200, html.sc-dark #scApp .bg-gray-300 { background-color: #2d333b !important; }
-    html.sc-dark #scApp .hover\:bg-gray-50:hover, html.sc-dark #scApp .hover\:bg-gray-100:hover { background-color: #262c36 !important; }
-    html.sc-dark #scApp .hover\:bg-gray-200:hover, html.sc-dark #scApp .hover\:bg-gray-300:hover { background-color: #373e47 !important; }
-    html.sc-dark #scApp :is(a,button).bg-black, html.sc-dark #scApp :is(a,button).bg-gray-800 { background-color: #e6edf3 !important; color: #0d1117 !important; }
-    html.sc-dark #scApp :is(a,button).bg-black:hover, html.sc-dark #scApp :is(a,button).bg-gray-800:hover { background-color: #c9d1d9 !important; }
-    html.sc-dark #scApp .text-gray-900, html.sc-dark #scApp .text-gray-800 { color: #f0f3f6 !important; }
-    html.sc-dark #scApp .text-gray-700 { color: #d0d7de !important; }
-    html.sc-dark #scApp .text-gray-600 { color: #b1bac4 !important; }
-    html.sc-dark #scApp .text-gray-500 { color: #9198a1 !important; }
-    html.sc-dark #scApp .text-gray-400 { color: #7d8590 !important; }
-    html.sc-dark #scApp .border-gray-100, html.sc-dark #scApp .border-gray-200, html.sc-dark #scApp .divide-gray-100 > * + * { border-color: #2a313a !important; }
-    html.sc-dark #scApp .border-gray-300 { border-color: #3d444d !important; }
-    html.sc-dark #scApp .border-gray-400, html.sc-dark #scApp .hover\:border-gray-400:hover { border-color: #5a636e !important; }
-    html.sc-dark #scApp input:not(#loginCode):not([type=checkbox]):not([type=radio]):not([type=file]), html.sc-dark #scApp select, html.sc-dark #scApp textarea { background-color: #0d1117 !important; color: #e6edf3 !important; border-color: #3d444d; }
-    html.sc-dark #scApp input:not(#loginCode)::placeholder, html.sc-dark #scApp textarea::placeholder { color: #6e7681 !important; }
+    html.sc-dark #scApp #inputScreen { box-shadow: 0 0 0 1px #2e2e2e, 0 25px 50px -12px rgba(0,0,0,.6); }
+    html.sc-dark #scApp .bg-white { background-color: #141414 !important; }
+    html.sc-dark #scApp .bg-gray-50 { background-color: #0f0f0f !important; }
+    html.sc-dark #scApp .bg-gray-100 { background-color: #1f1f1f !important; }
+    html.sc-dark #scApp .bg-gray-200, html.sc-dark #scApp .bg-gray-300 { background-color: #2a2a2a !important; }
+    html.sc-dark #scApp .hover\:bg-gray-50:hover, html.sc-dark #scApp .hover\:bg-gray-100:hover { background-color: #262626 !important; }
+    html.sc-dark #scApp .hover\:bg-gray-200:hover, html.sc-dark #scApp .hover\:bg-gray-300:hover { background-color: #333333 !important; }
+    html.sc-dark #scApp :is(a,button).bg-black, html.sc-dark #scApp :is(a,button).bg-gray-800 { background-color: #f5f5f5 !important; color: #000000 !important; }
+    html.sc-dark #scApp :is(a,button).bg-black:hover, html.sc-dark #scApp :is(a,button).bg-gray-800:hover { background-color: #d4d4d4 !important; }
+    html.sc-dark #scApp .text-gray-900, html.sc-dark #scApp .text-gray-800 { color: #ffffff !important; }
+    html.sc-dark #scApp .text-gray-700 { color: #e5e5e5 !important; }
+    html.sc-dark #scApp .text-gray-600 { color: #c4c4c4 !important; }
+    html.sc-dark #scApp .text-gray-500 { color: #a3a3a3 !important; }
+    html.sc-dark #scApp .text-gray-400 { color: #8a8a8a !important; }
+    html.sc-dark #scApp .border-gray-100, html.sc-dark #scApp .border-gray-200, html.sc-dark #scApp .divide-gray-100 > * + * { border-color: #2a2a2a !important; }
+    html.sc-dark #scApp .border-gray-300 { border-color: #3a3a3a !important; }
+    html.sc-dark #scApp .border-gray-400, html.sc-dark #scApp .hover\:border-gray-400:hover { border-color: #555555 !important; }
+    html.sc-dark #scApp input:not(#loginCode):not([type=checkbox]):not([type=radio]):not([type=file]), html.sc-dark #scApp select, html.sc-dark #scApp textarea { background-color: #000000 !important; color: #f5f5f5 !important; border-color: #3a3a3a; }
+    html.sc-dark #scApp input:not(#loginCode)::placeholder, html.sc-dark #scApp textarea::placeholder { color: #737373 !important; }
     html.sc-dark #scApp .bg-amber-50 { background-color: rgba(245,158,11,.10) !important; }
     html.sc-dark #scApp .bg-amber-100, html.sc-dark #scApp .hover\:bg-amber-100:hover { background-color: rgba(245,158,11,.18) !important; }
     html.sc-dark #scApp .border-amber-200 { border-color: rgba(245,158,11,.35) !important; }
@@ -143,50 +143,57 @@
     html.sc-dark #scApp .bg-cyan-50 { background-color: rgba(6,182,212,.12) !important; }
     html.sc-dark #scApp .text-green-700 { color: #3fb950 !important; }
     html.sc-dark #scApp .sc-cust-active { background: rgba(8,145,178,.18) !important; }
-    html.sc-dark #scApp .sc-spin { border-color: #3d444d; border-top-color: #22d3ee; }
-    html.sc-dark #scApp #adminPane.sc-open { background: #161b22; }
+    html.sc-dark #scApp .sc-spin { border-color: #3a3a3a; border-top-color: #22d3ee; }
+    html.sc-dark #scApp #adminPane.sc-open { background: #141414; }
     html.sc-dark #scApp .modal-backdrop { background: rgba(0,0,0,.7); }
     html.sc-dark #scApp #signatureCanvas { background-color: #f6f8fa !important; }
-    html.sc-dark #scApp .decl-type, html.sc-dark #scApp .seg, html.sc-dark #scApp .ink-count { background: #21262d; color: #b1bac4; }
-    html.sc-dark #scApp .seg button { color: #9198a1; }
-    html.sc-dark #scApp .seg button:hover { color: #f0f3f6; }
-    html.sc-dark #scApp .decl-type.active, html.sc-dark #scApp .seg button.active, html.sc-dark #scApp .ink-tabs button.active .ink-count { background: #e6edf3; color: #0d1117; }
-    html.sc-dark #scApp .ink-tabs { border-bottom-color: #2a313a; }
-    html.sc-dark #scApp .ink-tabs button { color: #9198a1; }
-    html.sc-dark #scApp .ink-tabs button:hover, html.sc-dark #scApp .ink-tabs button.active { color: #f0f3f6; }
-    html.sc-dark #scApp .ink-tabs button.active { border-bottom-color: #f0f3f6; }
+    html.sc-dark #scApp .decl-type, html.sc-dark #scApp .seg, html.sc-dark #scApp .ink-count { background: #1f1f1f; color: #c4c4c4; }
+    html.sc-dark #scApp .seg button { color: #a3a3a3; }
+    html.sc-dark #scApp .seg button:hover { color: #ffffff; }
+    html.sc-dark #scApp .decl-type.active, html.sc-dark #scApp .seg button.active, html.sc-dark #scApp .ink-tabs button.active .ink-count { background: #f5f5f5; color: #000000; }
+    html.sc-dark #scApp .ink-tabs { border-bottom-color: #2a2a2a; }
+    html.sc-dark #scApp .ink-tabs button { color: #a3a3a3; }
+    html.sc-dark #scApp .ink-tabs button:hover, html.sc-dark #scApp .ink-tabs button.active { color: #ffffff; }
+    html.sc-dark #scApp .ink-tabs button.active { border-bottom-color: #ffffff; }
     html.sc-dark #scApp .ink-aangeboden { background: rgba(56,139,253,.18); color: #79c0ff; }
     html.sc-dark #scApp .ink-akkoord, html.sc-dark #scApp .tx-aankoop { background: rgba(219,109,40,.18); color: #ffa657; }
-    html.sc-dark #scApp .ink-afgewezen, html.sc-dark #scApp .tx-verzoek { background: #21262d; color: #9198a1; }
+    html.sc-dark #scApp .ink-afgewezen, html.sc-dark #scApp .tx-verzoek { background: #1f1f1f; color: #a3a3a3; }
     html.sc-dark #scApp .ink-betaald, html.sc-dark #scApp .ink-getekend, html.sc-dark #scApp .tx-gedaan { background: rgba(46,160,67,.18); color: #3fb950; }
     html.sc-dark #scApp .ink-concept { background: rgba(210,153,34,.18); color: #e3b341; }
-    html.sc-dark #scApp .placeholder-chip { background: #161b22; border-color: #3d444d; color: #e6edf3; }
+    html.sc-dark #scApp .placeholder-chip { background: #141414; border-color: #3a3a3a; color: #f5f5f5; }
     html.sc-dark #scApp .placeholder-chip:hover { background: rgba(6,182,212,.12); border-color: #06b6d4; color: #67e8f9; }
-    html.sc-dark #scApp .slider { background-color: #484f58; }
-    html.sc-dark #scApp .status-black { background-color: #e6edf3; }
+    html.sc-dark #scApp .slider { background-color: #4a4a4a; }
+    html.sc-dark #scApp .status-black { background-color: #f5f5f5; }
     html.sc-dark #scApp .sold-stack-card-bg2 { background: rgba(255,255,255,.06); }
     html.sc-dark #scApp .sold-stack-card-bg1 { background: rgba(255,255,255,.03); }
-    html.sc-dark #scApp .sold-stack-top, html.sc-dark #scApp .sold-items-list { background: #1c2128; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5); }
-    html.sc-dark #scApp .sold-stack-top:hover { background: #21262d; }
+    html.sc-dark #scApp .sold-stack-top, html.sc-dark #scApp .sold-items-list { background: #1a1a1a; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5); }
+    html.sc-dark #scApp .sold-stack-top:hover { background: #1f1f1f; }
     html.sc-dark #scApp .ledger-plus, html.sc-dark #scApp .bank-tx-amount-pos { color: #3fb950; }
-    html.sc-dark #scApp .ledger-minus { color: #d0d7de; }
-    html.sc-dark #scApp .bank-tx-card { background: #161b22; border-color: #2a313a; box-shadow: none; }
-    html.sc-dark #scApp .bank-tx-row { border-bottom-color: #21262d; }
-    html.sc-dark #scApp .bank-tx-row:hover, html.sc-dark #scApp .bank-tx-expand { background: #1c2128; }
-    html.sc-dark #scApp .bank-tx-expand { border-top-color: #2a313a; }
-    html.sc-dark #scApp .bank-tx-amount-neg { color: #f0f3f6; }
-    html.sc-dark #scApp .sc-stack-inner { background: #1c2128 !important; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5) !important; }
-    html.sc-dark #scApp .sc-stack-content { border-top-color: #2a313a !important; }
-    html.sc-dark #scApp .sc-stack-row { border-bottom-color: #21262d !important; }
-    html.sc-dark #scApp .sc-stack-sep { background: #2a313a !important; }
-    html.sc-dark #scApp [style*="color:#1f2937"], html.sc-dark #scApp [style*="color:#111827"] { color: #f0f3f6 !important; }
-    html.sc-dark #scApp [style*="color:#374151"] { color: #d0d7de !important; }
-    html.sc-dark #scApp [style*="color:#6b7280"] { color: #9198a1 !important; }
-    html.sc-dark #scApp [style*="background:#d1d5db"] { background: #484f58 !important; }
-    html.sc-dark #scApp [style*="background:#e5e7eb"] { background: #2a313a !important; }
+    html.sc-dark #scApp .ledger-minus { color: #e5e5e5; }
+    html.sc-dark #scApp .bank-tx-card { background: #141414; border-color: #2a2a2a; box-shadow: none; }
+    html.sc-dark #scApp .bank-tx-row { border-bottom-color: #1f1f1f; }
+    html.sc-dark #scApp .bank-tx-row:hover, html.sc-dark #scApp .bank-tx-expand { background: #1a1a1a; }
+    html.sc-dark #scApp .bank-tx-expand { border-top-color: #2a2a2a; }
+    html.sc-dark #scApp .bank-tx-amount-neg { color: #ffffff; }
+    html.sc-dark #scApp .sc-stack-inner { background: #1a1a1a !important; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5) !important; }
+    html.sc-dark #scApp .sc-stack-content { border-top-color: #2a2a2a !important; }
+    html.sc-dark #scApp .sc-stack-row { border-bottom-color: #1f1f1f !important; }
+    html.sc-dark #scApp .sc-stack-sep { background: #2a2a2a !important; }
+    html.sc-dark #scApp [style*="color:#1f2937"], html.sc-dark #scApp [style*="color:#111827"] { color: #ffffff !important; }
+    html.sc-dark #scApp [style*="color:#374151"] { color: #e5e5e5 !important; }
+    html.sc-dark #scApp [style*="color:#6b7280"] { color: #a3a3a3 !important; }
+    html.sc-dark #scApp [style*="background:#d1d5db"] { background: #4a4a4a !important; }
+    html.sc-dark #scApp [style*="background:#e5e7eb"] { background: #2a2a2a !important; }
     html.sc-dark #scApp [style*="background:#dcfce7"] { background: rgba(46,160,67,.18) !important; }
-    html.sc-dark #scApp [style*="background:#f3f4f6"] { background: #21262d !important; }
+    html.sc-dark #scApp [style*="background:#f3f4f6"] { background: #1f1f1f !important; }
     html.sc-dark #scApp [style*="background:#fee2e2"] { background: rgba(248,81,73,.18) !important; }
+    html.sc-dark #scApp .shadow-2xl { box-shadow: 0 0 0 1px rgba(255,255,255,.07) !important; }
+    html.sc-dark body.cms-my-balance nav.breadcrumbs { background: transparent !important; }
+    html.sc-dark body.cms-my-balance nav.breadcrumbs, html.sc-dark body.cms-my-balance nav.breadcrumbs a { color: #fff !important; }
+    @media (max-width: 767px) {
+      body.cms-my-balance [data-content-type="row"][data-element="main"], body.cms-my-balance [data-content-type="row"] [data-element="inner"], body.cms-my-balance [data-content-type="html"] { padding-left: 0 !important; padding-right: 0 !important; }
+    }
+    body.cms-my-balance #saldoMessage, body.cms-my-balance #adminScreen { text-align: left; }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen px-3 py-4 sm:p-4">
