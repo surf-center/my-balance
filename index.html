@@ -25,6 +25,16 @@
     .hidden-force { display: none !important; }
     .decl-type { background: #f3f4f6; color: #374151; }
     .decl-type.active { background: #111827; color: #fff; }
+    .seg { display: inline-grid; grid-auto-flow: column; background: #f3f4f6; border-radius: 12px; padding: 4px; gap: 4px; }
+    .seg button { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #6b7280; }
+    .seg button:hover { color: #111827; }
+    .seg button.active { background: #111827; color: #fff; }
+    .ink-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .ink-aangeboden { background: #e0f2fe; color: #0369a1; }
+    .ink-akkoord { background: #fff7ed; color: #c2410c; }
+    .ink-afgewezen { background: #f3f4f6; color: #6b7280; }
+    .ink-betaald { background: #dcfce7; color: #15803d; }
+    .ink-concept { background: #fef9c3; color: #a16207; }
     textarea { resize: vertical; }
     .placeholder-chip { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; background: white; color: #111827; font-size: 12px; font-weight: 700; border-radius: 9999px; padding: 8px 12px; cursor: pointer; transition: 0.2s ease; }
     .placeholder-chip:hover { background: #ecfeff; border-color: #06b6d4; color: #0f766e; }
@@ -145,6 +155,9 @@
             class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left"
             oninput="filterAdminCustomers()" />
           <button onclick="openTemplateManager()" class="w-full px-4 py-3 bg-black hover:bg-gray-800 text-white rounded-lg font-bold text-left">Templates</button>
+          <button onclick="openInkoopOverview()" class="w-full px-4 py-3 bg-white hover:bg-gray-100 border border-gray-300 text-gray-900 rounded-lg font-bold text-left flex items-center justify-between">
+            <span>Inkoop</span><span id="inkoopNewBadge" class="hidden ink-badge ink-aangeboden"></span>
+          </button>
           <button onclick="openCustomerEditor()" class="w-full px-4 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-bold text-left">+ Add customer</button>
         </div>
         <div id="adminCustomerList" class="space-y-2 max-h-[560px] overflow-y-auto"></div>
@@ -153,6 +166,49 @@
       <div class="p-6 min-w-0 overflow-hidden">
         <div id="adminEmptyState" class="h-full flex items-center justify-center text-left text-gray-400">
           <p class="mt-2 text-sm">Click a name on the left to view email and products.</p>
+        </div>
+
+        <div id="adminInkoop" class="hidden text-left">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-gray-200">
+            <div>
+              <h3 class="text-2xl font-extrabold text-gray-800">Inkoop</h3>
+              <p class="text-sm text-gray-500 mt-1">Aanvragen via het openbare formulier. Los van consignatie; telt niet mee in saldo.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="inkoopFormLink" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Aanbodformulier &#8599;</a>
+              <a href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Verklaring (winkel) &#8599;</a>
+              <button onclick="openInkoopConcept()" class="px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">+ Verklaring klaarzetten</button>
+              <button onclick="loadInkoop(true)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Refresh</button>
+            </div>
+          </div>
+          <div id="inkConcept" class="hidden mt-5 border border-gray-200 rounded-xl bg-gray-50 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-extrabold text-gray-900">Verklaring klaarzetten</h4>
+              <button type="button" onclick="closeInkoopConcept()" class="w-8 h-8 rounded-full text-gray-400 hover:text-gray-800 hover:bg-gray-200 text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Vul producten en afgesproken prijzen in. De klant krijgt een eigen link, controleert, vult gegevens aan en tekent.</p>
+            <div id="inkConceptForm">
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 mb-3">
+                <input id="inkCName" type="text" maxlength="120" placeholder="Naam klant" class="p-2.5 rounded-lg border border-gray-300 text-sm">
+                <input id="inkCEmail" type="email" maxlength="160" placeholder="E-mail (mag klant ook invullen)" class="p-2.5 rounded-lg border border-gray-300 text-sm">
+                <select id="inkCLang" class="p-2.5 rounded-lg border border-gray-300 text-sm"><option>NL</option><option>EN</option><option>DE</option><option>FR</option></select>
+              </div>
+              <div id="inkCItems" class="space-y-2"></div>
+              <button type="button" onclick="addConceptItem(true)" class="mt-2 w-full py-2 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400">+ Product</button>
+              <p id="inkCErr" class="hidden text-sm text-red-700 mt-3"></p>
+              <button id="inkCBtn" type="button" onclick="createInkoopConcept()" class="mt-3 px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">Teken-link maken</button>
+            </div>
+            <div id="inkCResult" class="hidden"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
+            <div class="seg">
+              <button data-f="open" onclick="setInkoopFilter('open')">Open</button>
+              <button data-f="done" onclick="setInkoopFilter('done')">Afgerond</button>
+              <button data-f="all" onclick="setInkoopFilter('all')">Alles</button>
+            </div>
+            <input id="inkoopSearch" type="text" placeholder="Zoek naam, e-mail of product" oninput="renderInkoop()" class="w-full sm:w-72 p-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+          </div>
+          <div id="inkoopList" class="mt-4 space-y-3"></div>
         </div>
 
         <div id="adminDetail" class="hidden">
@@ -250,7 +306,7 @@
           <input id="declSignerName" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
         </div>
         <div>
-          <label id="declLblAddress" class="block text-sm font-bold text-gray-600 mb-2">Adres (optioneel)</label>
+          <label id="declLblAddress" class="block text-sm font-bold text-gray-600 mb-2">Plaats</label>
           <input id="declAddress" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
         </div>
       </div>
@@ -1227,7 +1283,9 @@
       hideAllScreens();
       document.getElementById('adminScreen').classList.remove('hidden');
       document.getElementById('adminDetail').classList.add('hidden');
+      document.getElementById('adminInkoop').classList.add('hidden');
       document.getElementById('adminEmptyState').classList.remove('hidden');
+      loadInkoop(false);
       await Promise.all([loadAdminCustomers(), loadTemplates()]);
       renderPlaceholderButtons();
     }
@@ -1282,6 +1340,7 @@
       selectedCustomer = data.customer;
 
       document.getElementById('adminEmptyState').classList.add('hidden');
+      document.getElementById('adminInkoop').classList.add('hidden');
       document.getElementById('adminDetail').classList.remove('hidden');
       document.getElementById('adminCustomerName').textContent = selectedCustomer.name || '';
       document.getElementById('adminCustomerLanguageFlag').textContent = languageFlag(selectedCustomer.language);
@@ -1328,7 +1387,7 @@
 
     const DECL_UI = {
       NL: { title: 'Inkoopverklaring', signBtn: 'Verklaring tekenen', products: 'Producten', signer: 'Naam ondertekenaar',
-            address: 'Adres (optioneel)', signature: 'Handtekening', clear: 'Wissen', hint: 'Teken hier met vinger of muis',
+            address: 'Plaats', signature: 'Handtekening', clear: 'Wissen', hint: 'Teken hier met vinger of muis',
             cancel: 'Annuleer', save: 'Tekenen & opslaan', saving: 'Opslaan…', price: 'prijs', signed: 'al getekend',
             noItems: 'Geen open producten.',
             intro: 'Ondergetekende verklaart eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en',
@@ -1337,7 +1396,7 @@
             errItems: 'Selecteer minimaal één product.', errSig: 'Eerst tekenen a.u.b.', errName: 'Vul de naam van de ondertekenaar in.', errSave: 'Opslaan mislukt',
             emailBtn: 'E-mail wijzigen', emailTitle: 'E-mailadres wijzigen', emailNow: 'Huidig adres:', emailSave: 'Opslaan', emailBad: 'Vul een geldig e-mailadres in.', emailOk: 'E-mailadres opgeslagen.' },
       EN: { title: 'Purchase declaration', signBtn: 'Sign declaration', products: 'Products', signer: 'Name of signatory',
-            address: 'Address (optional)', signature: 'Signature', clear: 'Clear', hint: 'Sign here with your finger or mouse',
+            address: 'Place', signature: 'Signature', clear: 'Clear', hint: 'Sign here with your finger or mouse',
             cancel: 'Cancel', save: 'Sign & save', saving: 'Saving…', price: 'price', signed: 'already signed',
             noItems: 'No open products.',
             intro: 'The undersigned declares to be the owner of these goods, that they have not been stolen or unlawfully obtained and are free of third-party rights, and',
@@ -1403,16 +1462,24 @@
       });
     }
 
-    function openDeclarationModal(customerMode) {
+    let declAanvraag = null;
+
+    function openDeclarationModal(customerMode, aanvraag) {
       declCustomerMode = !!customerMode;
-      const cust = declCustomerMode ? currentCustomer : selectedCustomer;
+      declAanvraag = !declCustomerMode && aanvraag ? aanvraag : null;
+      const cust = declAanvraag
+        ? { name: declAanvraag.name, language: declAanvraag.language, declarations: declAanvraag.declarations || [] }
+        : (declCustomerMode ? currentCustomer : selectedCustomer);
       if (!cust) return;
       if (!declCustomerMode && !adminLoginCode) { alert('Log opnieuw in als admin.'); return; }
       if (declCustomerMode && !customerLoginCode) return;
-      const L = declCustomerMode ? String(cust.language || 'EN').toUpperCase().trim() : 'NL';
+      const L = declCustomerMode || declAanvraag ? (DECL_UI[String(cust.language || 'EN').toUpperCase().trim()] ? String(cust.language).toUpperCase().trim() : 'EN') : 'NL';
       const declared = new Set();
       (cust.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
-      const items = openDeclItems(cust, declCustomerMode);
+      const items = declAanvraag
+        ? declAanvraag.items.filter(i => i.inkoopprijs != null && i.status !== 'afgewezen')
+            .map(i => ({ barcode: i.id, product: i.product, minPrice: 0, price: i.inkoopprijs, amount: i.inkoopprijs, inkoop: true }))
+        : openDeclItems(cust, declCustomerMode);
       const list = document.getElementById('declItemList');
       list.innerHTML = '';
       list._lang = L;
@@ -1427,21 +1494,22 @@
           <input type="checkbox" class="decl-item w-5 h-5 accent-black" data-idx="${idx}" ${done ? 'disabled' : 'checked'}>
           <span class="flex-1 min-w-0">
             <span class="block text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.product || '')}</span>
-            <span class="block text-xs text-gray-400">${item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : ''}min ${escapeHtml(formatEuro(item.minPrice))} \u00B7 ${declT(L, 'price')} ${escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">' + declT(L, 'signed') + '</span>' : ''}</span>
+            <span class="block text-xs text-gray-400">${item.inkoop ? declT(L, 'price') + ' ' + escapeHtml(formatEuro(item.amount)) : (item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : '') + 'min ' + escapeHtml(formatEuro(item.minPrice)) + ' \u00B7 ' + declT(L, 'price') + ' ' + escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">' + declT(L, 'signed') + '</span>' : ''}</span>
           </span>
           <input type="number" step="1" min="0" class="decl-amount${done ? ' decl-done' : ''} hidden w-24 p-2 rounded-lg border border-gray-300 text-sm text-right" value="${Math.round(parseFloat(item.price) || 0)}" title="Inkoopprijs">`;
         list.appendChild(row);
       });
       list._items = items;
-      document.getElementById('declModalSubtitle').textContent = cust.name || '';
+      document.getElementById('declModalSubtitle').textContent = (cust.name || '') + (declAanvraag ? ' \u00B7 verkoop aan Surfcenter' : '');
       document.getElementById('declSignerName').value = cust.name || '';
       [['declTitle','title'],['declLblProducts','products'],['declLblSigner','signer'],['declLblAddress','address'],['declLblSig','signature'],
        ['declClearBtn','clear'],['signatureHint','hint'],['declCancelBtn','cancel'],['declSaveBtn','save'],['declIntro','intro']]
         .forEach(([id, k]) => { document.getElementById(id).textContent = declT(L, k); });
-      document.getElementById('declTypeWrap').classList.toggle('hidden', declCustomerMode);
+      document.getElementById('declTypeWrap').classList.add('hidden');
       document.getElementById('declAddress').value = '';
       document.getElementById('declError').classList.add('hidden');
-      setDeclarationType('consignatie');
+      setDeclarationType(declAanvraag ? 'inkoop' : 'consignatie');
+      document.querySelectorAll('#declItemList .decl-amount').forEach(el => el.classList.add('hidden'));
       document.getElementById('declarationModal').classList.remove('hidden');
       initSignaturePad();
     }
@@ -1582,7 +1650,7 @@
         if (!cb || !cb.checked || cb.disabled) return;
         const it = list._items[+cb.dataset.idx];
         items.push({ barcode: it.barcode || '', product: it.product || '', minPrice: it.minPrice || 0, price: it.price || 0,
-                     amount: declType === 'inkoop' ? (parseFloat(row.querySelector('.decl-amount').value) || 0) : '' });
+                     amount: declType === 'inkoop' ? (it.inkoop ? (parseFloat(it.amount) || 0) : (parseFloat(row.querySelector('.decl-amount').value) || 0)) : '' });
       });
       const L = list._lang || 'NL';
       const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
@@ -1600,11 +1668,15 @@
           items, signaturePng: signaturePngTrimmed() };
         const res = await postData(declCustomerMode
           ? Object.assign(base, { loginCode: customerLoginCode, type: 'consignatie' })
+          : declAanvraag
+          ? Object.assign(base, { adminCode: adminLoginCode, aanvraagId: declAanvraag.id, type: 'inkoop' })
           : Object.assign(base, { adminCode: adminLoginCode, customerName: selectedCustomer.name, type: declType }));
         if (!res || !res.success) throw new Error((res && res.error) || declT(L, 'errSave'));
         closeDeclarationModal();
         if (safeDeclUrl(res.url) && win) win.location.href = res.url; else if (win) win.close();
-        if (declCustomerMode) {
+        if (declAanvraag) {
+          await loadInkoop(true);
+        } else if (declCustomerMode) {
           const r = await fetch(`${APPS_SCRIPT_URL}?action=login&id=${encodeURIComponent(customerLoginCode)}`);
           const data = await parseResponse(r);
           if (data && data.customer) renderCustomerView(data.customer);
@@ -1617,6 +1689,264 @@
       } finally {
         btn.disabled = false; btn.textContent = declT(L, 'save');
       }
+    }
+
+    // --- INKOOP (admin; aanvragen via inkoop.html) ------------------------------
+
+    const INKOOP_STATUS_LABEL = { concept: 'Te tekenen', aangeboden: 'Aangeboden', akkoord: 'Akkoord', afgewezen: 'Afgewezen', betaald: 'Betaald' };
+    let inkoopAanvragen = [];
+    let inkoopFilter = 'open';
+    const inkoopOpen = new Set();
+
+    function aanvraagStatus(a) {
+      const st = a.items.map(i => i.status);
+      if (st.some(s => s === 'concept')) return 'concept';
+      if (st.some(s => s === 'aangeboden')) return 'aangeboden';
+      if (st.some(s => s === 'akkoord')) return 'akkoord';
+      if (st.every(s => s === 'afgewezen')) return 'afgewezen';
+      return 'betaald';
+    }
+
+    async function loadInkoop(render) {
+      if (!adminLoginCode) return;
+      try {
+        const data = await postData({ action: 'getInkoop', adminCode: adminLoginCode });
+        if (!data || !data.success) throw new Error((data && data.error) || 'Inkoop laden mislukt');
+        inkoopAanvragen = data.aanvragen || [];
+      } catch (e) {
+        if (render) alert(e.message || String(e));
+        return;
+      }
+      const nieuw = inkoopAanvragen.filter(a => aanvraagStatus(a) === 'aangeboden').length;
+      const badge = document.getElementById('inkoopNewBadge');
+      badge.textContent = nieuw + ' nieuw';
+      badge.classList.toggle('hidden', !nieuw);
+      if (render || !document.getElementById('adminInkoop').classList.contains('hidden')) renderInkoop();
+    }
+
+    async function openInkoopOverview() {
+      document.getElementById('adminEmptyState').classList.add('hidden');
+      document.getElementById('adminDetail').classList.add('hidden');
+      document.getElementById('adminInkoop').classList.remove('hidden');
+      setInkoopFilter(inkoopFilter);
+      document.getElementById('inkoopList').innerHTML = '<div class="text-sm text-gray-400">Laden\u2026</div>';
+      await loadInkoop(true);
+    }
+
+    function setInkoopFilter(f) {
+      inkoopFilter = f;
+      document.querySelectorAll('#adminInkoop .seg button').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+      renderInkoop();
+    }
+
+    function renderInkoop() {
+      const box = document.getElementById('inkoopList');
+      const term = (document.getElementById('inkoopSearch').value || '').trim().toLowerCase();
+      const list = inkoopAanvragen.filter(a => {
+        const st = aanvraagStatus(a);
+        const isOpen = st === 'concept' || st === 'aangeboden' || st === 'akkoord';
+        if (inkoopFilter === 'open' && !isOpen) return false;
+        if (inkoopFilter === 'done' && isOpen) return false;
+        if (!term) return true;
+        return [a.name, a.email, a.phone, ...a.items.map(i => i.product)].some(v => String(v || '').toLowerCase().includes(term));
+      });
+      box.innerHTML = '';
+      if (!list.length) { box.innerHTML = '<div class="text-sm text-gray-400">Geen aanvragen.</div>'; return; }
+      list.forEach(a => box.appendChild(buildAanvraagCard(a)));
+    }
+
+    function buildAanvraagCard(a) {
+      const st = aanvraagStatus(a);
+      const card = document.createElement('div');
+      card.className = 'border border-gray-200 rounded-xl bg-white overflow-hidden';
+      const vraag = a.items.reduce((s, i) => s + (i.vraagprijs || 0), 0);
+      const bod = a.items.filter(i => i.status !== 'afgewezen' && i.inkoopprijs != null).reduce((s, i) => s + i.inkoopprijs, 0);
+      const telHref = a.phone ? 'tel:' + a.phone.replace(/[^+\d]/g, '') : '';
+      card.innerHTML = `
+        <button type="button" class="ink-head w-full flex flex-wrap items-center gap-3 p-4 text-left hover:bg-gray-50">
+          <div class="flex-1 min-w-[200px]">
+            <div class="font-bold text-gray-900 flex items-center gap-2">${escapeHtml(a.name)} <span class="text-base leading-none">${languageFlag(a.language)}</span></div>
+            <div class="article-number">${escapeHtml(a.datum || '')} \u00B7 ${a.items.length} item${a.items.length === 1 ? '' : 's'}${vraag ? ' \u00B7 vraagprijs ' + escapeHtml(formatEuro(vraag)) : ''}${bod ? ' \u00B7 bod ' + escapeHtml(formatEuro(bod)) : ''}</div>
+          </div>
+          ${(a.fotos || []).length ? `<span class="text-xs text-gray-400">${a.fotos.length} foto${a.fotos.length === 1 ? '' : "'s"}</span>` : ''}
+          ${a.bron === 'winkel' ? '<span class="ink-badge ink-afgewezen">Winkel</span>' : ''}
+          <span class="ink-badge ink-${st}">${INKOOP_STATUS_LABEL[st]}</span>
+          <svg class="sold-chevron w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="ink-body hidden border-t border-gray-100 p-4 bg-gray-50">
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 mb-3">
+            <a class="hover:underline" href="mailto:${escapeHtml(a.email)}">${escapeHtml(a.email)}</a>
+            ${a.phone ? `<a class="hover:underline" href="${escapeHtml(telHref)}">${escapeHtml(a.phone)}</a>` : ''}
+            <span class="text-gray-400">${escapeHtml(a.id)}</span>
+          </div>
+          ${a.opmerking ? `<p class="text-sm text-gray-700 bg-white border border-gray-200 rounded-lg p-3 mb-3 whitespace-pre-line">${escapeHtml(a.opmerking)}</p>` : ''}
+          ${(a.fotos || []).length ? `<div class="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-3">${a.fotos.filter(u => /^https:\/\/[a-z0-9.-]+\/f\/[a-f0-9]{40}\.jpg$/.test(u)).map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block aspect-square rounded-lg overflow-hidden bg-gray-200"><img src="${escapeHtml(u)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" alt=""></a>`).join('')}</div>` : ''}
+          ${SIGN_LINK_RE.test(a.signLink || '') ? `<div class="flex flex-wrap items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3 text-sm"><span class="font-bold text-yellow-800">Wacht op handtekening</span><span class="flex-1"></span>${signLinkButtons(a.signLink, a.name, a.email, a.language)}</div>` : ''}
+          <div class="ink-items space-y-2"></div>
+          <div class="ink-decls flex flex-wrap gap-2 mt-3"></div>
+          <p class="ink-err hidden text-sm text-red-700 mt-3"></p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="ink-save px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg text-sm">Opslaan</button>
+            <button type="button" class="ink-sign px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">Inkoopverklaring tekenen</button>
+            <a class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm" href="mailto:${escapeHtml(a.email)}?subject=${encodeURIComponent('Je aanbod aan Surfcenter')}">Mail</a>
+            <button type="button" class="ink-del ml-auto px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-lg text-sm">Verwijder aanvraag</button>
+          </div>
+        </div>`;
+      const itemsBox = card.querySelector('.ink-items');
+      a.items.forEach(i => {
+        const row = document.createElement('div');
+        row.className = 'ink-item bg-white border border-gray-200 rounded-lg p-3';
+        row.dataset.id = i.id;
+        row.innerHTML = `
+          <div class="flex flex-wrap items-start gap-3">
+            <div class="flex-1 min-w-[180px]">
+              <div class="font-semibold text-gray-900 text-sm leading-tight">${escapeHtml(i.product)}</div>
+              ${i.omschrijving ? `<div class="text-xs text-gray-500 mt-0.5">${escapeHtml(i.omschrijving)}</div>` : ''}
+              <div class="article-number">vraagprijs ${i.vraagprijs ? escapeHtml(formatEuro(i.vraagprijs)) : '\u2013'}${i.status === 'betaald' && i.betaaldatum ? ' \u00B7 betaald ' + escapeHtml(formatDate(i.betaaldatum)) : ''}</div>
+            </div>
+            <label class="text-xs font-bold text-gray-500">Inkoopprijs
+              <input type="number" min="0" step="1" class="ink-price block mt-1 w-28 p-2 rounded-lg border border-gray-300 text-sm text-right font-normal" value="${i.inkoopprijs != null ? escapeHtml(i.inkoopprijs) : ''}">
+            </label>
+            <label class="text-xs font-bold text-gray-500">Status
+              <select class="ink-status block mt-1 p-2 rounded-lg border border-gray-300 text-sm font-normal">
+                ${Object.keys(INKOOP_STATUS_LABEL).map(k => `<option value="${k}"${k === i.status ? ' selected' : ''}>${INKOOP_STATUS_LABEL[k]}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <input type="text" maxlength="500" placeholder="Notitie (intern)" class="ink-note mt-2 w-full p-2 rounded-lg border border-gray-200 text-xs" value="${escapeHtml(i.notitie || '')}">`;
+        itemsBox.appendChild(row);
+      });
+      renderDeclarationButtons(card.querySelector('.ink-decls'), a.declarations || [], 'NL', true);
+      if (st === 'concept') card.querySelector('.ink-sign').classList.add('hidden');
+      bindCopyButtons(card);
+      const head = card.querySelector('.ink-head'), body = card.querySelector('.ink-body');
+      const setOpen = open => {
+        body.classList.toggle('hidden', !open);
+        head.querySelector('.sold-chevron').classList.toggle('open', open);
+        if (open) inkoopOpen.add(a.id); else inkoopOpen.delete(a.id);
+      };
+      setOpen(inkoopOpen.has(a.id));
+      head.addEventListener('click', () => setOpen(body.classList.contains('hidden')));
+      const err = card.querySelector('.ink-err');
+      const collect = () => [...card.querySelectorAll('.ink-item')].map(r => ({
+        id: r.dataset.id, inkoopprijs: r.querySelector('.ink-price').value, status: r.querySelector('.ink-status').value,
+        notitie: r.querySelector('.ink-note').value.trim()
+      }));
+      const save = async () => {
+        err.classList.add('hidden');
+        const res = await postData({ action: 'updateInkoop', adminCode: adminLoginCode, items: collect() });
+        if (!res || !res.success) throw new Error((res && res.error) || 'Opslaan mislukt');
+        await loadInkoop(true);
+      };
+      card.querySelector('.ink-save').addEventListener('click', async e => {
+        const b = e.currentTarget; b.disabled = true; b.textContent = 'Opslaan\u2026';
+        try { await save(); } catch (x) { err.textContent = x.message || String(x); err.classList.remove('hidden'); b.disabled = false; b.textContent = 'Opslaan'; }
+      });
+      card.querySelector('.ink-sign').addEventListener('click', async e => {
+        const b = e.currentTarget;
+        if (!collect().some(v => v.inkoopprijs !== '' && v.status !== 'afgewezen')) {
+          err.textContent = 'Vul eerst een inkoopprijs in.'; err.classList.remove('hidden'); return;
+        }
+        b.disabled = true;
+        try {
+          await save();   // eerst opslaan zodat de verklaring de actuele inkoopprijzen gebruikt
+          const fresh = inkoopAanvragen.find(x => x.id === a.id);
+          if (!fresh || !fresh.items.some(i => i.inkoopprijs != null && i.status !== 'afgewezen')) throw new Error('Vul eerst een inkoopprijs in.');
+          openDeclarationModal(false, fresh);
+        } catch (x) { err.textContent = x.message || String(x); err.classList.remove('hidden'); b.disabled = false; }
+      });
+      card.querySelector('.ink-del').addEventListener('click', async () => {
+        if (!confirm(`Aanvraag van ${a.name} (${a.items.length} item${a.items.length === 1 ? '' : 's'}) verwijderen?`)) return;
+        try {
+          const res = await postData({ action: 'deleteInkoop', adminCode: adminLoginCode, id: a.id });
+          if (!res || !res.success) throw new Error((res && res.error) || 'Verwijderen mislukt');
+          await loadInkoop(true);
+        } catch (x) { err.textContent = x.message || String(x); err.classList.remove('hidden'); }
+      });
+      return card;
+    }
+
+    // --- verklaring klaarzetten (crew) -> klant tekent via eigen link ---------------
+    const SIGN_LINK_RE = /^https:\/\/surf-center\.github\.io\/my-balance\/inkoopverklaring\.html#t=[a-f0-9]{40}$/;
+
+    function signMailHref(link, name, email, lang) {
+      const en = String(lang || 'NL').toUpperCase() !== 'NL';
+      const subject = en ? 'Your purchase declaration from Surfcenter' : 'Je inkoopverklaring van Surfcenter';
+      const body = (en ? 'Hi ' : 'Hoi ') + (name || '') + ',\n\n' +
+        (en ? 'Please check the products and prices and sign your purchase declaration here:\n' : 'Controleer de producten en prijzen en teken hier je inkoopverklaring:\n') +
+        link + '\n\n' + (en ? 'Kind regards,\nSurfcenter' : 'Groet,\nSurfcenter');
+      return 'mailto:' + encodeURIComponent(email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    }
+
+    function signLinkButtons(link, name, email, lang) {
+      if (!SIGN_LINK_RE.test(link || '')) return '';
+      const cls = 'px-3 py-1.5 rounded-lg text-xs font-bold';
+      return `<button type="button" data-copy="${escapeHtml(link)}" class="ink-copy ${cls} bg-white border border-gray-300 hover:bg-gray-100 text-gray-800">Kopieer link</button>` +
+        `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="${cls} bg-white border border-gray-300 hover:bg-gray-100 text-gray-800">Openen (tablet) &#8599;</a>` +
+        `<a href="${escapeHtml(signMailHref(link, name, email, lang))}" class="${cls} bg-black hover:bg-gray-800 text-white">Mail link</a>`;
+    }
+
+    function bindCopyButtons(root) {
+      root.querySelectorAll('.ink-copy').forEach(b => b.addEventListener('click', async e => {
+        e.stopPropagation();
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Gekopieerd \u2713'; }
+        catch (x) { window.prompt('Kopieer de link:', b.dataset.copy); }
+        setTimeout(() => { b.textContent = 'Kopieer link'; }, 2000);
+      }));
+    }
+
+    function addConceptItem(focus) {
+      const box = document.getElementById('inkCItems');
+      const row = document.createElement('div');
+      row.className = 'ink-c-item flex items-center gap-2';
+      row.innerHTML = `<input type="text" maxlength="150" placeholder="Product" class="ink-c-product flex-1 min-w-0 p-2.5 rounded-lg border border-gray-300 text-sm">
+        <input type="number" min="0" step="1" placeholder="\u20AC prijs" class="ink-c-price w-28 p-2.5 rounded-lg border border-gray-300 text-sm text-right">
+        <button type="button" class="w-8 h-8 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
+      row.querySelector('button').addEventListener('click', () => { if (box.children.length > 1) row.remove(); });
+      box.appendChild(row);
+      if (focus) row.querySelector('.ink-c-product').focus();
+    }
+
+    function openInkoopConcept() {
+      document.getElementById('inkConcept').classList.remove('hidden');
+      document.getElementById('inkConceptForm').classList.remove('hidden');
+      document.getElementById('inkCResult').classList.add('hidden');
+      document.getElementById('inkCErr').classList.add('hidden');
+      ['inkCName', 'inkCEmail'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('inkCLang').value = 'NL';
+      document.getElementById('inkCItems').innerHTML = '';
+      addConceptItem(false);
+      document.getElementById('inkCName').focus();
+    }
+    function closeInkoopConcept() { document.getElementById('inkConcept').classList.add('hidden'); }
+
+    async function createInkoopConcept() {
+      const err = document.getElementById('inkCErr'), btn = document.getElementById('inkCBtn');
+      err.classList.add('hidden');
+      const name = document.getElementById('inkCName').value.trim();
+      const email = document.getElementById('inkCEmail').value.trim();
+      const lang = document.getElementById('inkCLang').value;
+      const items = [...document.querySelectorAll('#inkCItems .ink-c-item')].map(r => ({
+        product: r.querySelector('.ink-c-product').value.trim(), prijs: r.querySelector('.ink-c-price').value
+      })).filter(i => i.product);
+      const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
+      if (!items.length) return fail('Vul minimaal \u00E9\u00E9n product in.');
+      if (items.some(i => !(parseFloat(i.prijs) > 0))) return fail('Vul bij elk product een prijs in.');
+      btn.disabled = true; btn.textContent = 'Bezig\u2026';
+      try {
+        const res = await postData({ action: 'createInkoopConcept', adminCode: adminLoginCode, name, email, lang, items });
+        if (!res || !res.success || !SIGN_LINK_RE.test(res.link || '')) throw new Error((res && res.error) || 'Klaarzetten mislukt');
+        const out = document.getElementById('inkCResult');
+        out.innerHTML = `<p class="text-sm text-gray-700 mb-2">Teken-link voor <b>${escapeHtml(name || 'klant')}</b> (${items.length} item${items.length === 1 ? '' : 's'}):</p>
+          <input type="text" readonly value="${escapeHtml(res.link)}" class="w-full p-2 rounded-lg border border-gray-300 text-xs bg-white mb-2" onclick="this.select()">
+          <div class="flex flex-wrap gap-2">${signLinkButtons(res.link, name, email, lang)}
+          <button type="button" onclick="openInkoopConcept()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Nog een klaarzetten</button></div>`;
+        bindCopyButtons(out);
+        document.getElementById('inkConceptForm').classList.add('hidden');
+        out.classList.remove('hidden');
+        await loadInkoop(true);
+      } catch (x) { fail(x.message || String(x)); }
+      finally { btn.disabled = false; btn.textContent = 'Teken-link maken'; }
     }
 
     async function refreshSelectedCustomer() {
