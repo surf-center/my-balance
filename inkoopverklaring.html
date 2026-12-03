@@ -16,6 +16,9 @@
     .fld { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: #fff; font-size: 15px; }
     .fld:focus { outline: none; box-shadow: 0 0 0 2px #06b6d4; border-color: #06b6d4; }
     .lbl { display: block; font-size: 13px; font-weight: 700; color: #4b5563; margin-bottom: 6px; }
+    .int-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 14px; font-weight: 600; color: #111827; cursor: pointer; background: #fff; }
+    .int-opt:has(input:checked) { border-color: #111827; box-shadow: inset 0 0 0 1px #111827; }
+    .int-opt input { accent-color: #111827; width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
     .lang-btn { padding: 3px 7px; border-radius: 8px; font-size: 20px; line-height: 1.2; opacity: .45; transition: opacity .15s; }
     .lang-btn:hover { opacity: .8; }
     .lang-btn.active { background: rgba(255,255,255,.14); opacity: 1; }
@@ -61,11 +64,27 @@
     <h2 id="tGear" class="text-lg font-extrabold text-gray-900 mt-7 mb-3"></h2>
     <div class="flex items-center gap-2 mb-1.5">
       <span id="tProductHead" class="lbl mb-0 flex-1"></span>
-      <span id="tPriceHead" class="lbl mb-0 w-28 shrink-0"></span>
-      <span class="w-9 shrink-0"></span>
+      <span id="tPriceHead" class="lbl mb-0 w-28 shrink-0 hidden sm:block"></span>
+      <span class="w-9 shrink-0 hidden sm:block"></span>
     </div>
     <div id="items" class="space-y-2"></div>
     <button type="button" id="addBtn" onclick="addItem(true)" class="mt-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800"></button>
+
+    <div id="interestWrap" class="mt-6">
+      <span class="lbl" id="tBuy"></span>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="int-opt"><input type="radio" name="buy" value="ja" onchange="setBuy()"><span id="tBuyYes"></span></label>
+        <label class="int-opt"><input type="radio" name="buy" value="nee" onchange="setBuy()"><span id="tBuyNo"></span></label>
+      </div>
+      <div id="buyYesWrap" class="hidden mt-3">
+        <label class="lbl" for="interest" id="tInterest"></label>
+        <input id="interest" class="fld" type="text" maxlength="200">
+      </div>
+      <div id="buyNoWrap" class="hidden mt-3 rounded-xl bg-sky-50 border border-sky-100 p-4 text-sm text-gray-700 leading-relaxed">
+        <b id="tConsT" class="block text-gray-900 mb-1"></b><span id="tConsP"></span>
+        <a id="consLink" href="#" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 font-bold text-gray-900 underline"></a>
+      </div>
+    </div>
 
     <div id="noteWrap" class="mt-6">
       <label class="lbl" for="opmerking" id="tNote"></label>
@@ -118,7 +137,7 @@
     const FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', DE: '\uD83C\uDDE9\uD83C\uDDEA', FR: '\uD83C\uDDEB\uD83C\uDDF7' };
 
     const T = {
-      NL: { title: 'Verkoop je gear aan Surfcenter', intro: 'Vertel ons wat je wilt verkopen. We bekijken je aanbod en doen je zo snel mogelijk een voorstel.',
+      NL: { buy: 'Wil je iets nieuws kopen?', buyYes: 'Ja, ik ruil in', buyNo: 'Nee, alleen verkopen', interest: 'Waar heb je interesse in?', interestPh: 'bijv. nieuwe wing 5m, foilboard of wetsuit', consT: 'Tip: consignatie levert meestal meer op', consP: 'Wil je alleen verkopen? Dan kunnen wij je gear ook voor je verkopen. Je ziet alles in je eigen portal en houdt er vaak meer aan over.', consLink: 'Meer over consignatie →', errBuy: 'Geef aan of je iets nieuws wilt kopen.', title: 'Verkoop je gear aan Surfcenter', intro: 'Vertel ons wat je wilt verkopen. We bekijken je aanbod en doen je zo snel mogelijk een voorstel.',
             introAgreed: 'Vul je gegevens in en teken de inkoopverklaring.', introToken: 'Controleer de producten en prijzen, vul je gegevens aan en teken.', signedTitle: 'Deze verklaring is al getekend', signedText: 'Bekijk hieronder je getekende inkoopverklaring.', errLink: 'Deze link is ongeldig of verlopen. Vraag ons om een nieuwe link.', loading: 'Laden…',
             titleAgreed: 'Inkoopverklaring', againAgreed: 'Nieuwe verklaring',
             you: 'Jouw gegevens', name: 'Naam', email: 'E-mail', phone: 'Telefoon', address: 'Plaats',
@@ -134,7 +153,7 @@
             errPrice: 'Vul bij elk product de afgesproken prijs in.', errSig: 'Zet eerst je handtekening.',
             errRate: 'Je hebt al een paar aanvragen verstuurd. Probeer het later opnieuw of mail ons.', errSend: 'Versturen mislukt. Probeer het opnieuw.',
             errPhoto: 'Deze foto kon niet worden gelezen.' },
-      EN: { title: 'Sell your gear to Surfcenter', intro: 'Tell us what you would like to sell. We will review your offer and get back to you with a proposal as soon as possible.',
+      EN: { buy: 'Would you like to buy something new?', buyYes: 'Yes, trade in', buyNo: 'No, just sell', interest: 'What are you interested in?', interestPh: 'e.g. a new 5m wing, foil board or wetsuit', consT: 'Tip: consignment usually earns more', consP: 'Just want to sell? We can also sell your gear for you. You follow everything in your own portal and usually end up with more.', consLink: 'More about consignment →', errBuy: 'Please let us know if you want to buy something new.', title: 'Sell your gear to Surfcenter', intro: 'Tell us what you would like to sell. We will review your offer and get back to you with a proposal as soon as possible.',
             introAgreed: 'Fill in your details and sign the purchase declaration.', introToken: 'Check the products and prices, complete your details and sign.', signedTitle: 'This declaration has already been signed', signedText: 'You can view your signed purchase declaration below.', errLink: 'This link is invalid or has expired. Ask us for a new link.', loading: 'Loading…',
             titleAgreed: 'Purchase declaration', againAgreed: 'New declaration',
             you: 'Your details', name: 'Name', email: 'Email', phone: 'Phone', address: 'Place',
@@ -150,7 +169,7 @@
             errPrice: 'Please enter the agreed price for each product.', errSig: 'Please sign first.',
             errRate: 'You have already sent a few requests. Please try again later or email us.', errSend: 'Sending failed. Please try again.',
             errPhoto: 'This photo could not be read.' },
-      DE: { title: 'Verkaufe dein Material an Surfcenter', intro: 'Sag uns, was du verkaufen möchtest. Wir prüfen dein Angebot und melden uns so schnell wie möglich mit einem Vorschlag.',
+      DE: { buy: 'Möchtest du etwas Neues kaufen?', buyYes: 'Ja, ich tausche ein', buyNo: 'Nein, nur verkaufen', interest: 'Wofür interessierst du dich?', interestPh: 'z. B. neuer 5m-Wing, Foilboard oder Neoprenanzug', consT: 'Tipp: Kommission bringt meist mehr', consP: 'Möchtest du nur verkaufen? Dann können wir dein Material auch für dich verkaufen. Du siehst alles in deinem eigenen Portal und bekommst meist mehr dafür.', consLink: 'Mehr über Kommission →', errBuy: 'Bitte gib an, ob du etwas Neues kaufen möchtest.', title: 'Verkaufe dein Material an Surfcenter', intro: 'Sag uns, was du verkaufen möchtest. Wir prüfen dein Angebot und melden uns so schnell wie möglich mit einem Vorschlag.',
             introAgreed: 'Fülle deine Daten aus und unterschreibe die Ankaufserklärung.', introToken: 'Prüfe die Produkte und Preise, ergänze deine Daten und unterschreibe.', signedTitle: 'Diese Erklärung wurde bereits unterschrieben', signedText: 'Unten kannst du deine unterschriebene Ankaufserklärung ansehen.', errLink: 'Dieser Link ist ungültig oder abgelaufen. Bitte frag uns nach einem neuen Link.', loading: 'Wird geladen…',
             titleAgreed: 'Ankaufserklärung', againAgreed: 'Neue Erklärung',
             you: 'Deine Daten', name: 'Name', email: 'E-Mail', phone: 'Telefon', address: 'Ort',
@@ -166,7 +185,7 @@
             errPrice: 'Bitte gib für jedes Produkt den vereinbarten Preis ein.', errSig: 'Bitte zuerst unterschreiben.',
             errRate: 'Du hast bereits einige Anfragen gesendet. Bitte versuche es später erneut oder schreib uns eine E-Mail.', errSend: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
             errPhoto: 'Dieses Foto konnte nicht gelesen werden.' },
-      FR: { title: 'Vends ton matériel à Surfcenter', intro: 'Dis-nous ce que tu veux vendre. Nous examinons ton offre et te faisons une proposition dès que possible.',
+      FR: { buy: 'Veux-tu acheter quelque chose de neuf ?', buyYes: 'Oui, je fais une reprise', buyNo: 'Non, juste vendre', interest: 'Qu’est-ce qui t’intéresse ?', interestPh: 'ex. une nouvelle aile 5m, une planche de foil ou une combinaison', consT: 'Astuce : le dépôt-vente rapporte souvent plus', consP: 'Tu veux juste vendre ? Nous pouvons aussi vendre ton matériel pour toi. Tu suis tout dans ton propre portail et tu en tires souvent plus.', consLink: 'En savoir plus sur le dépôt-vente →', errBuy: 'Indique si tu veux acheter quelque chose de neuf.', title: 'Vends ton matériel à Surfcenter', intro: 'Dis-nous ce que tu veux vendre. Nous examinons ton offre et te faisons une proposition dès que possible.',
             introAgreed: 'Remplis tes coordonnées et signe la déclaration d’achat.', introToken: 'Vérifie les produits et les prix, complète tes coordonnées et signe.', signedTitle: 'Cette déclaration a déjà été signée', signedText: 'Tu peux consulter ta déclaration d’achat signée ci-dessous.', errLink: 'Ce lien est invalide ou a expiré. Demande-nous un nouveau lien.', loading: 'Chargement…',
             titleAgreed: 'Déclaration d’achat', againAgreed: 'Nouvelle déclaration',
             you: 'Tes coordonnées', name: 'Nom', email: 'E-mail', phone: 'Téléphone', address: 'Lieu',
@@ -206,13 +225,15 @@
       document.title = tr(ak ? 'titleAgreed' : 'title');
       [['tYou','you'],['tName','name'],['tEmail','email'],['tPhone','phone'],['tAddress','address'],['tGear','gear'],
        ['addBtn','add'],['tProductHead','product'],['tNote','note'],['tPhotos','photos'],['tDecl','decl'],['tDeclText','declText'],['tSig','sig'],['tClear','clear'],
-       ['sigHint','sigHint'],['doneDecl','viewDecl']]
+       ['sigHint','sigHint'],['doneDecl','viewDecl'],['tBuy','buy'],['tBuyYes','buyYes'],['tBuyNo','buyNo'],['tInterest','interest'],['tConsT','consT'],['tConsP','consP'],['consLink','consLink']]
         .forEach(([id, k]) => { $(id).textContent = tr(k); });
       $('tTitle').textContent = tr(ak ? 'titleAgreed' : 'title');
       $('tAgain').textContent = tr(ak ? 'againAgreed' : 'again');
       $('tGear').textContent = tr(signToken ? 'gearToken' : 'gear');
       $('tIntro').textContent = tr(signToken ? 'introToken' : ak ? 'introAgreed' : 'intro');
       $('tPriceHead').textContent = tr(ak ? 'priceAgreed' : 'priceOffer');
+      $('interest').placeholder = tr('interestPh');
+      $('consLink').href = lang === 'NL' ? 'https://surf-center.com/nl/inruil#consignatie' : 'https://surf-center.com/en/trade-in#consignatie';
       $('sendBtn').textContent = tr(ak ? 'sendAgreed' : 'send');
       document.querySelectorAll('.item').forEach(relabelItem);
       $('langBar').innerHTML = Object.keys(T).map(l =>
@@ -224,15 +245,24 @@
       const ak = mode === 'akkoord';
       $('declWrap').classList.toggle('hidden', !ak);
       $('addressWrap').classList.toggle('hidden', !ak);
+      $('interestWrap').classList.toggle('hidden', ak);
       $('err').classList.add('hidden');
       applyTexts();
       if (ak) initSignaturePad();
     }
 
+    function buyChoice() { const c = document.querySelector('input[name="buy"]:checked'); return c ? c.value : ''; }
+    function setBuy() {
+      const b = buyChoice();
+      $('buyYesWrap').classList.toggle('hidden', b !== 'ja');
+      $('buyNoWrap').classList.toggle('hidden', b !== 'nee');
+      if (b === 'ja') $('interest').focus();
+    }
+
     function relabelItem(el) {
       const items = [...document.querySelectorAll('.item')];
       el.querySelector('.it-product').placeholder = tr('productPh');
-      el.querySelector('.it-price').placeholder = '0';
+      el.querySelector('.it-price').placeholder = window.matchMedia('(max-width: 639px)').matches ? tr(mode === 'akkoord' ? 'priceAgreed' : 'priceOffer') : '0';
       const rm = el.querySelector('.it-remove');
       rm.title = tr('remove');
       rm.classList.toggle('invisible', items.length < 2 || !!signToken);
@@ -242,14 +272,14 @@
       const box = $('items');
       if (box.children.length >= 20) return;
       const el = document.createElement('div');
-      el.className = 'item flex items-center gap-2';
+      el.className = 'item flex flex-wrap sm:flex-nowrap items-center gap-2 pb-3 sm:pb-0 border-b border-gray-100 sm:border-0';
       el.innerHTML = `
-        <input class="fld it-product flex-1 min-w-0" type="text" maxlength="150">
-        <div class="relative w-28 shrink-0">
+        <input class="fld it-product w-full sm:w-auto sm:flex-1 min-w-0" type="text" maxlength="150">
+        <div class="relative flex-1 sm:flex-none sm:w-28 min-w-0">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">€</span>
           <input class="fld it-price" style="padding-left:26px" type="number" min="0" step="1" inputmode="numeric">
         </div>
-        <button type="button" class="it-remove shrink-0 w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
+        <button type="button" class="it-remove shrink-0 ml-auto sm:ml-0 w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
       el.querySelector('.it-remove').addEventListener('click', () => { el.remove(); document.querySelectorAll('.item').forEach(relabelItem); });
       box.appendChild(el);
       document.querySelectorAll('.item').forEach(relabelItem);
@@ -371,6 +401,10 @@
       if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) return showErr(tr('errEmail'));
       if (!items.length) return showErr(tr('errItems'));
       if (ak && items.some(it => !(parseFloat(it.prijs) > 0))) return showErr(tr('errPrice'));
+      if (!ak && !buyChoice()) { $('interestWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); return showErr(tr('errBuy')); }
+      // interesse gaat mee in de opmerking (eerste regel), zodat de crew het direct ziet
+      const interestLine = ak ? '' : (buyChoice() === 'ja' ? 'Interesse: ' + ($('interest').value.trim() || 'ja, wil iets nieuws kopen') : 'Interesse: geen, alleen verkopen');
+      const opmerking = [interestLine, $('opmerking').value.trim()].filter(Boolean).join('\n').slice(0, 1500);
       if (ak && !sigInk) return showErr(tr('errSig'));
       const btn = $('sendBtn');
       btn.disabled = true;
@@ -381,7 +415,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'submitInkoop', mode, token: signToken, lang, name, email,
             phone: $('phone').value.trim(), address: ak ? $('address').value.trim() : '',
-            opmerking: $('opmerking').value.trim(), website: $('website').value,
+            opmerking, website: $('website').value,
             items, photos, signaturePng: ak ? signaturePng() : '' })
         });
         const data = JSON.parse(await res.text());
