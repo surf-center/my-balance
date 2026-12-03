@@ -69,21 +69,6 @@
     <div id="items" class="space-y-2"></div>
     <button type="button" id="addBtn" onclick="addItem(true)" class="mt-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800"></button>
 
-    <div id="interestWrap" class="mt-6">
-      <span class="lbl" id="tBuy"></span>
-      <div class="grid grid-cols-2 gap-2">
-        <label class="int-opt"><input type="radio" name="buy" value="ja" onchange="setBuy()"><span id="tBuyYes"></span></label>
-        <label class="int-opt"><input type="radio" name="buy" value="nee" onchange="setBuy()"><span id="tBuyNo"></span></label>
-      </div>
-      <div id="buyYesWrap" class="hidden mt-3">
-        <label class="lbl" for="interest" id="tInterest"></label>
-        <input id="interest" class="fld" type="text" maxlength="200">
-      </div>
-      <div id="buyNoWrap" class="hidden mt-3 rounded-xl bg-sky-50 border border-sky-100 p-4 text-sm text-gray-700 leading-relaxed">
-        <b id="tConsT" class="block text-gray-900 mb-1"></b><span id="tConsP"></span>
-        <a id="consLink" href="#" onclick="event.preventDefault(); setKind('consignatie')" class="mt-2 inline-flex items-center gap-1 font-bold text-gray-900 underline"></a>
-      </div>
-    </div>
 
     <div id="noteWrap" class="mt-6">
       <label class="lbl" for="opmerking" id="tNote"></label>
@@ -97,6 +82,22 @@
         <span id="tPhotos"></span>
         <input id="photoInput" type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this)">
       </label>
+    </div>
+
+    <div id="interestWrap" class="mt-7">
+      <span class="lbl" id="tBuy"></span>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="int-opt"><input type="radio" name="buy" value="ja" onchange="setBuy()"><span id="tBuyYes"></span></label>
+        <label class="int-opt"><input type="radio" name="buy" value="nee" onchange="setBuy()"><span id="tBuyNo"></span></label>
+      </div>
+      <div id="buyYesWrap" class="hidden mt-3">
+        <label class="lbl" for="interest" id="tInterest"></label>
+        <input id="interest" class="fld" type="text" maxlength="200">
+      </div>
+      <div id="buyNoWrap" class="hidden mt-3 rounded-xl bg-sky-50 border border-sky-100 p-4 text-sm text-gray-700 leading-relaxed">
+        <b id="tConsT" class="block text-gray-900 mb-1"></b><span id="tConsP"></span>
+        <a id="consLink" href="#" onclick="event.preventDefault(); setKind('consignatie')" class="mt-2 inline-flex items-center gap-1 font-bold text-gray-900 underline"></a>
+      </div>
     </div>
 
     <!-- alleen bij 'prijs al afgesproken' -->
@@ -136,12 +137,12 @@
     const FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', DE: '\uD83C\uDDE9\uD83C\uDDEA', FR: '\uD83C\uDDEB\uD83C\uDDF7' };
 
     const T = {
-      NL: { buy: 'Wil je iets nieuws kopen?', buyYes: 'Ja, ik ruil in', buyNo: 'Nee, alleen verkopen', interest: 'Waar heb je interesse in?', interestPh: 'bijv. nieuwe wing 5m, foilboard of wetsuit', consT: 'Tip: consignatie levert meestal meer op', consP: 'Wil je alleen verkopen? Dan kunnen wij je gear ook voor je verkopen. Je ziet alles in je eigen portal en houdt er vaak meer aan over.', consLink: 'Meer over consignatie →', errBuy: 'Geef aan of je iets nieuws wilt kopen.', title: 'Verkoop je gear aan Surfcenter', intro: 'Vertel ons wat je wilt verkopen. We bekijken je aanbod en doen je zo snel mogelijk een voorstel.',
+      NL: { buy: 'Wil je iets nieuws kopen?', buyYes: 'Ja, ik ruil in', buyNo: 'Nee, alleen verkopen', interest: 'Waar heb je interesse in?', interestPh: 'bijv. een nieuw foilboard', consT: 'Tip: consignatie levert meestal meer op', consP: 'Wil je alleen verkopen? Dan kunnen wij je gear ook voor je verkopen. Je ziet alles in je eigen portal en houdt er vaak meer aan over.', consLink: 'Meer over consignatie →', errBuy: 'Geef aan of je iets nieuws wilt kopen.', title: 'Verkoop je gear aan Surfcenter', intro: 'Vertel ons wat je wilt verkopen. We bekijken je aanbod en doen je zo snel mogelijk een voorstel.',
             introAgreed: 'Vul je gegevens in en teken de inkoopverklaring.', introToken: 'Controleer de producten en prijzen, vul je gegevens aan en teken.', signedTitle: 'Deze verklaring is al getekend', signedText: 'Bekijk hieronder je getekende inkoopverklaring.', errLink: 'Deze link is ongeldig of verlopen. Vraag ons om een nieuwe link.', loading: 'Laden…',
             titleAgreed: 'Inkoopverklaring', againAgreed: 'Nieuwe verklaring',
             you: 'Jouw gegevens', name: 'Naam', email: 'E-mail', phone: 'Telefoon', address: 'Plaats',
-            gear: 'Wat wil je verkopen?', gearToken: 'Producten', product: 'Product', productPh: 'bijv. Duotone Super Hero 5.0 2024', priceOffer: 'Vraagprijs', priceAgreed: 'Prijs',
-            add: '+ Nog een product', remove: 'Verwijder', note: 'Staat & opmerkingen', photos: 'Foto’s toevoegen',
+            gear: 'Wat wil je verkopen?', gearToken: 'Producten', product: 'Product', productPh: 'bijv. Duotone Super Hero 5.0 2024', priceOffer: 'Gewenste prijs', priceAgreed: 'Prijs',
+            add: '+ Nog een product', remove: 'Verwijder', note: 'Staat & opmerkingen', notePh: 'bijv. bouwjaar, hoe vaak gebruikt, reparaties of krasjes', photos: 'Foto’s toevoegen',
             decl: 'Inkoopverklaring', declText: 'Ik verklaar eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en dat ik ze verkoop en overdraag aan Surfcenter voor de vermelde prijs. De opgegeven gegevens zijn juist en volledig.',
             sig: 'Handtekening', clear: 'Wissen', sigHint: 'Teken hier met vinger of muis',
             send: 'Aanbod versturen', sendAgreed: 'Tekenen & versturen', sending: 'Versturen…',
@@ -152,12 +153,12 @@
             errPrice: 'Vul bij elk product de afgesproken prijs in.', errSig: 'Zet eerst je handtekening.',
             errRate: 'Je hebt al een paar aanvragen verstuurd. Probeer het later opnieuw of mail ons.', errSend: 'Versturen mislukt. Probeer het opnieuw.',
             errPhoto: 'Deze foto kon niet worden gelezen.' },
-      EN: { buy: 'Would you like to buy something new?', buyYes: 'Yes, trade in', buyNo: 'No, just sell', interest: 'What are you interested in?', interestPh: 'e.g. a new 5m wing, foil board or wetsuit', consT: 'Tip: consignment usually earns more', consP: 'Just want to sell? We can also sell your gear for you. You follow everything in your own portal and usually end up with more.', consLink: 'More about consignment →', errBuy: 'Please let us know if you want to buy something new.', title: 'Sell your gear to Surfcenter', intro: 'Tell us what you would like to sell. We will review your offer and get back to you with a proposal as soon as possible.',
+      EN: { buy: 'Would you like to buy something new?', buyYes: 'Yes, trade in', buyNo: 'No, just sell', interest: 'What are you interested in?', interestPh: 'e.g. a new foil board', consT: 'Tip: consignment usually earns more', consP: 'Just want to sell? We can also sell your gear for you. You follow everything in your own portal and usually end up with more.', consLink: 'More about consignment →', errBuy: 'Please let us know if you want to buy something new.', title: 'Sell your gear to Surfcenter', intro: 'Tell us what you would like to sell. We will review your offer and get back to you with a proposal as soon as possible.',
             introAgreed: 'Fill in your details and sign the purchase declaration.', introToken: 'Check the products and prices, complete your details and sign.', signedTitle: 'This declaration has already been signed', signedText: 'You can view your signed purchase declaration below.', errLink: 'This link is invalid or has expired. Ask us for a new link.', loading: 'Loading…',
             titleAgreed: 'Purchase declaration', againAgreed: 'New declaration',
             you: 'Your details', name: 'Name', email: 'Email', phone: 'Phone', address: 'Place',
-            gear: 'What would you like to sell?', gearToken: 'Products', product: 'Product', productPh: 'e.g. Duotone Super Hero 5.0 2024', priceOffer: 'Asking price', priceAgreed: 'Price',
-            add: '+ Add another product', remove: 'Remove', note: 'Condition & comments', photos: 'Add photos',
+            gear: 'What would you like to sell?', gearToken: 'Products', product: 'Product', productPh: 'e.g. Duotone Super Hero 5.0 2024', priceOffer: 'Your price', priceAgreed: 'Price',
+            add: '+ Add another product', remove: 'Remove', note: 'Condition & comments', notePh: 'e.g. year, how often used, repairs or scratches', photos: 'Add photos',
             decl: 'Purchase declaration', declText: 'I declare that I am the owner of these goods, that they have not been stolen or unlawfully obtained and are free of third-party rights, and that I sell and transfer them to Surfcenter for the stated price. The information provided is correct and complete.',
             sig: 'Signature', clear: 'Clear', sigHint: 'Sign here with your finger or mouse',
             send: 'Send offer', sendAgreed: 'Sign & send', sending: 'Sending…',
@@ -168,12 +169,12 @@
             errPrice: 'Please enter the agreed price for each product.', errSig: 'Please sign first.',
             errRate: 'You have already sent a few requests. Please try again later or email us.', errSend: 'Sending failed. Please try again.',
             errPhoto: 'This photo could not be read.' },
-      DE: { buy: 'Möchtest du etwas Neues kaufen?', buyYes: 'Ja, ich tausche ein', buyNo: 'Nein, nur verkaufen', interest: 'Wofür interessierst du dich?', interestPh: 'z. B. neuer 5m-Wing, Foilboard oder Neoprenanzug', consT: 'Tipp: Kommission bringt meist mehr', consP: 'Möchtest du nur verkaufen? Dann können wir dein Material auch für dich verkaufen. Du siehst alles in deinem eigenen Portal und bekommst meist mehr dafür.', consLink: 'Mehr über Kommission →', errBuy: 'Bitte gib an, ob du etwas Neues kaufen möchtest.', title: 'Verkaufe dein Material an Surfcenter', intro: 'Sag uns, was du verkaufen möchtest. Wir prüfen dein Angebot und melden uns so schnell wie möglich mit einem Vorschlag.',
+      DE: { buy: 'Möchtest du etwas Neues kaufen?', buyYes: 'Ja, ich tausche ein', buyNo: 'Nein, nur verkaufen', interest: 'Wofür interessierst du dich?', interestPh: 'z. B. ein neues Foilboard', consT: 'Tipp: Kommission bringt meist mehr', consP: 'Möchtest du nur verkaufen? Dann können wir dein Material auch für dich verkaufen. Du siehst alles in deinem eigenen Portal und bekommst meist mehr dafür.', consLink: 'Mehr über Kommission →', errBuy: 'Bitte gib an, ob du etwas Neues kaufen möchtest.', title: 'Verkaufe dein Material an Surfcenter', intro: 'Sag uns, was du verkaufen möchtest. Wir prüfen dein Angebot und melden uns so schnell wie möglich mit einem Vorschlag.',
             introAgreed: 'Fülle deine Daten aus und unterschreibe die Ankaufserklärung.', introToken: 'Prüfe die Produkte und Preise, ergänze deine Daten und unterschreibe.', signedTitle: 'Diese Erklärung wurde bereits unterschrieben', signedText: 'Unten kannst du deine unterschriebene Ankaufserklärung ansehen.', errLink: 'Dieser Link ist ungültig oder abgelaufen. Bitte frag uns nach einem neuen Link.', loading: 'Wird geladen…',
             titleAgreed: 'Ankaufserklärung', againAgreed: 'Neue Erklärung',
             you: 'Deine Daten', name: 'Name', email: 'E-Mail', phone: 'Telefon', address: 'Ort',
             gear: 'Was möchtest du verkaufen?', gearToken: 'Produkte', product: 'Produkt', productPh: 'z. B. Duotone Super Hero 5.0 2024', priceOffer: 'Preisvorstellung', priceAgreed: 'Preis',
-            add: '+ Weiteres Produkt', remove: 'Entfernen', note: 'Zustand & Anmerkungen', photos: 'Fotos hinzufügen',
+            add: '+ Weiteres Produkt', remove: 'Entfernen', note: 'Zustand & Anmerkungen', notePh: 'z. B. Baujahr, wie oft benutzt, Reparaturen oder Kratzer', photos: 'Fotos hinzufügen',
             decl: 'Ankaufserklärung', declText: 'Ich erkläre, Eigentümer dieser Waren zu sein, dass sie nicht gestohlen oder unrechtmäßig erworben wurden und frei von Rechten Dritter sind, und dass ich sie zum angegebenen Preis an Surfcenter verkaufe und übertrage. Die Angaben sind richtig und vollständig.',
             sig: 'Unterschrift', clear: 'Löschen', sigHint: 'Hier mit Finger oder Maus unterschreiben',
             send: 'Angebot senden', sendAgreed: 'Unterschreiben & senden', sending: 'Wird gesendet…',
@@ -184,12 +185,12 @@
             errPrice: 'Bitte gib für jedes Produkt den vereinbarten Preis ein.', errSig: 'Bitte zuerst unterschreiben.',
             errRate: 'Du hast bereits einige Anfragen gesendet. Bitte versuche es später erneut oder schreib uns eine E-Mail.', errSend: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
             errPhoto: 'Dieses Foto konnte nicht gelesen werden.' },
-      FR: { buy: 'Veux-tu acheter quelque chose de neuf ?', buyYes: 'Oui, je fais une reprise', buyNo: 'Non, juste vendre', interest: 'Qu’est-ce qui t’intéresse ?', interestPh: 'ex. une nouvelle aile 5m, une planche de foil ou une combinaison', consT: 'Astuce : le dépôt-vente rapporte souvent plus', consP: 'Tu veux juste vendre ? Nous pouvons aussi vendre ton matériel pour toi. Tu suis tout dans ton propre portail et tu en tires souvent plus.', consLink: 'En savoir plus sur le dépôt-vente →', errBuy: 'Indique si tu veux acheter quelque chose de neuf.', title: 'Vends ton matériel à Surfcenter', intro: 'Dis-nous ce que tu veux vendre. Nous examinons ton offre et te faisons une proposition dès que possible.',
+      FR: { buy: 'Veux-tu acheter quelque chose de neuf ?', buyYes: 'Oui, je fais une reprise', buyNo: 'Non, juste vendre', interest: 'Qu’est-ce qui t’intéresse ?', interestPh: 'ex. une nouvelle planche de foil', consT: 'Astuce : le dépôt-vente rapporte souvent plus', consP: 'Tu veux juste vendre ? Nous pouvons aussi vendre ton matériel pour toi. Tu suis tout dans ton propre portail et tu en tires souvent plus.', consLink: 'En savoir plus sur le dépôt-vente →', errBuy: 'Indique si tu veux acheter quelque chose de neuf.', title: 'Vends ton matériel à Surfcenter', intro: 'Dis-nous ce que tu veux vendre. Nous examinons ton offre et te faisons une proposition dès que possible.',
             introAgreed: 'Remplis tes coordonnées et signe la déclaration d’achat.', introToken: 'Vérifie les produits et les prix, complète tes coordonnées et signe.', signedTitle: 'Cette déclaration a déjà été signée', signedText: 'Tu peux consulter ta déclaration d’achat signée ci-dessous.', errLink: 'Ce lien est invalide ou a expiré. Demande-nous un nouveau lien.', loading: 'Chargement…',
             titleAgreed: 'Déclaration d’achat', againAgreed: 'Nouvelle déclaration',
             you: 'Tes coordonnées', name: 'Nom', email: 'E-mail', phone: 'Téléphone', address: 'Lieu',
             gear: 'Que veux-tu vendre ?', gearToken: 'Produits', product: 'Produit', productPh: 'ex. Duotone Super Hero 5.0 2024', priceOffer: 'Prix souhaité', priceAgreed: 'Prix',
-            add: '+ Ajouter un produit', remove: 'Supprimer', note: 'État & remarques', photos: 'Ajouter des photos',
+            add: '+ Ajouter un produit', remove: 'Supprimer', note: 'État & remarques', notePh: 'ex. année, fréquence d’utilisation, réparations ou rayures', photos: 'Ajouter des photos',
             decl: 'Déclaration d’achat', declText: 'Je déclare être le propriétaire de ces biens, qu’ils n’ont pas été volés ni obtenus illégalement et qu’ils sont libres de tout droit de tiers, et que je les vends et les cède à Surfcenter au prix indiqué. Les informations fournies sont exactes et complètes.',
             sig: 'Signature', clear: 'Effacer', sigHint: 'Signe ici avec le doigt ou la souris',
             send: 'Envoyer l’offre', sendAgreed: 'Signer & envoyer', sending: 'Envoi…',
@@ -251,6 +252,7 @@
       $('tIntro').textContent = tr(signToken ? 'introToken' : ak ? 'introAgreed' : 'intro');
       $('tPriceHead').textContent = tr(ak ? 'priceAgreed' : 'priceOffer');
       $('interest').placeholder = tr('interestPh');
+      $('opmerking').placeholder = tr('notePh');
       $('consLink').href = '?type=consignatie&lang=' + lang.toLowerCase();
       $('sendBtn').textContent = tr(ak ? 'sendAgreed' : 'send');
       document.querySelectorAll('.item').forEach(relabelItem);
