@@ -107,6 +107,7 @@
     @media (max-width: 767px) {
       #scApp #adminEmptyState { display: none !important; }
       #scApp input:not([type=checkbox]):not([type=radio]):not([type=file]), #scApp select, #scApp textarea { font-size: 16px !important; }
+      #scApp .ink-c-eur { font-size: 16px; }
     }
     html.sc-dark #scApp { color-scheme: dark; color: #f5f5f5; }
     html.sc-dark body { background-color: #000000; }
@@ -306,14 +307,16 @@
               <p id="inkSub" class="text-sm text-gray-500 mt-1">Los van consignatie; telt niet mee in saldo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a id="inkoopFormLink" data-tab="aanvraag" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Openbaar inkoopformulier (inruil- of consignatie-aanvraag) openen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Inkoopformulier</a>
+              <a data-tab="cons" href="https://surf-center.github.io/my-balance/inkoop.html?type=consignatie&amp;lang=NL" target="_blank" rel="noopener" title="Consignatieformulier openen" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Consignatieformulier</a>
+              <a id="inkoopFormLink" data-tab="aanvraag" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Trade-in formulier openen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Inkoopformulier</a>
               <a data-tab="verkl" href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Lege inkoopverklaring om in de winkel te laten invullen en tekenen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Inkoopverklaring</a>
               <button data-tab="verkl" onclick="openInkoopConcept()" class="inline-flex items-center gap-2 h-10 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm"><span class="text-lg leading-none">+</span>Verklaring klaarzetten</button>
               <button onclick="loadInkoop(true)" title="Vernieuwen" aria-label="Vernieuwen" class="inline-flex items-center justify-center h-10 w-10 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.1 15a7 7 0 0011.9 2.5L20 15M4 9l3-2.5A7 7 0 0118.9 9"/></svg></button>
             </div>
           </div>
           <div class="ink-tabs">
-            <button type="button" data-tab="aanvraag" onclick="setInkoopTab('aanvraag')">Inruil-aanvragen <span id="inkCntAanvraag" class="ink-count">0</span></button>
+            <button type="button" data-tab="aanvraag" onclick="setInkoopTab('aanvraag')">Trade-in aanvragen <span id="inkCntAanvraag" class="ink-count">0</span></button>
+            <button type="button" data-tab="cons" onclick="setInkoopTab('cons')">Consignatie-aanvragen <span id="inkCntCons" class="ink-count">0</span></button>
             <button type="button" data-tab="verkl" onclick="setInkoopTab('verkl')">Inkoopverklaringen <span id="inkCntVerkl" class="ink-count">0</span></button>
           </div>
           <div id="inkConcept" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto"><div class="max-w-2xl mx-auto px-4 py-8 sm:py-14">
@@ -1980,10 +1983,11 @@
     let inkoopAanvragen = [];
     let inkoopFilter = 'open';
     let inkoopTab = 'aanvraag';
-    const inkoopKind = a => (a.bron === 'winkel' ? 'verkl' : 'aanvraag');
+    const inkoopKind = a => (a.bron === 'winkel' ? 'verkl' : /Type: consignatie-aanvraag/i.test(a.opmerking || '') ? 'cons' : 'aanvraag');
     const INK_SUB = {
-      aanvraag: 'Nieuwe aanbiedingen via het openbare formulier. Los van consignatie; telt niet mee in saldo.',
-      verkl: 'Klaargezette en getekende inkoopverklaringen (winkel of teken-link). Los van consignatie.'
+      aanvraag: 'Trade-in aanbiedingen via het openbare formulier. Telt niet mee in saldo.',
+      cons: 'Aanmeldingen voor consignatie (knop \u2018Product toevoegen\u2019 in my-balance of het consignatieformulier).',
+      verkl: 'Klaargezette en getekende inkoopverklaringen (winkel of teken-link).'
     };
 
     function setInkoopTab(t) {
@@ -2060,6 +2064,7 @@
       const isOpenA = a => ['concept', 'aangeboden', 'akkoord'].includes(aanvraagStatus(a));
       document.getElementById('inkCntAanvraag').textContent = inkoopAanvragen.filter(a => inkoopKind(a) === 'aanvraag' && isOpenA(a)).length;
       document.getElementById('inkCntVerkl').textContent = inkoopAanvragen.filter(a => inkoopKind(a) === 'verkl' && isOpenA(a)).length;
+      document.getElementById('inkCntCons').textContent = inkoopAanvragen.filter(a => inkoopKind(a) === 'cons' && isOpenA(a)).length;
       const list = inkoopAanvragen.filter(a => {
         if (inkoopKind(a) !== inkoopTab) return false;
         const st = aanvraagStatus(a);
@@ -2112,7 +2117,7 @@
             <button type="button" class="ink-save px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg text-sm">Opslaan</button>
             <button type="button" class="ink-link px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm inline-flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"/></svg>Teken-link maken</button>
             <button type="button" class="ink-sign px-4 py-2 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm">Nu laten tekenen</button>
-            <a class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm" href="mailto:${escapeHtml(a.email)}?subject=${encodeURIComponent('Je aanbod aan Surfcenter')}">Mail</a>
+            <a class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm" href="mailto:${escapeHtml(a.email)}?subject=${encodeURIComponent(inkoopKind(a) === 'cons' ? 'Je consignatie-aanvraag bij Surfcenter' : 'Je aanbod aan Surfcenter')}">Mail</a>
             <button type="button" class="ink-del ml-auto px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded-lg text-sm">Verwijder aanvraag</button>
           </div>
         </div>`;
@@ -2253,7 +2258,7 @@
       const row = document.createElement('div');
       row.className = 'ink-c-item flex items-center gap-2';
       row.innerHTML = `<input type="text" maxlength="150" placeholder="Product" class="ink-c-product flex-1 min-w-0 p-2.5 rounded-lg border border-gray-300 text-sm">
-        <div class="relative w-32 shrink-0"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">\u20AC</span><input type="number" inputmode="decimal" min="0" step="1" placeholder="Prijs" class="ink-c-price w-full py-2.5 pl-7 pr-3 rounded-lg border border-gray-300 text-sm"></div>
+        <div class="relative w-32 shrink-0"><span class="ink-c-eur pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-500">\u20AC</span><input type="number" inputmode="decimal" min="0" step="1" placeholder="Prijs" class="ink-c-price w-full py-2.5 pl-7 pr-3 rounded-lg border border-gray-300 text-sm"></div>
         <button type="button" class="w-8 h-8 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
       row.querySelector('button').addEventListener('click', () => { if (box.children.length > 1) row.remove(); });
       box.appendChild(row);
