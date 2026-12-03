@@ -522,11 +522,11 @@
           <input id="customerLastNameInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
-          <label class="block text-sm font-bold text-gray-600 mb-2">Nummer (login)</label>
-          <input id="customerNumberInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <label class="block text-sm font-bold text-gray-600 mb-2">Login</label>
+          <input id="customerNumberInput" autocomplete="off" type="text" inputmode="numeric" maxlength="4" placeholder="4 cijfers" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
-          <label class="block text-sm font-bold text-gray-600 mb-2">Land / taal <span class="text-red-500">*</span></label>
+          <label class="block text-sm font-bold text-gray-600 mb-2">Land / taal</label>
           <select id="customerLanguageInput" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left">
             <option value="">-- kies --</option>
             <option value="NL">&#x1F1F3;&#x1F1F1; Nederland (NL)</option>
@@ -537,9 +537,13 @@
             <option value="IT">&#x1F1EE;&#x1F1F9; Italië (IT)</option>
           </select>
         </div>
-        <div class="md:col-span-2">
+        <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Email</label>
           <input id="customerEmailInput" autocomplete="off" type="email" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-600 mb-2">Telefoon</label>
+          <input id="customerPhoneInput" autocomplete="off" type="tel" inputmode="tel" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Rekeningnaam</label>
@@ -2597,6 +2601,7 @@
       document.getElementById('customerLastNameInput').value = customer?.lastName || '';
       document.getElementById('customerNumberInput').value = customer?.loginCode || '';
       document.getElementById('customerEmailInput').value = customer?.email || '';
+      document.getElementById('customerPhoneInput').value = customer?.phone || '';
       document.getElementById('customerLanguageInput').value = String(customer?.language || '').toUpperCase().trim();
       document.getElementById('customerRekeningnaamInput').value = customer?.rekeningnaam || '';
       document.getElementById('customerRekeningnummerInput').value = customer?.rekeningnummer || '';
@@ -2616,14 +2621,20 @@
         name: document.getElementById('customerLastNameInput').value.trim(),
         email: document.getElementById('customerEmailInput').value.trim(),
         language: document.getElementById('customerLanguageInput').value,
+        phone: document.getElementById('customerPhoneInput').value.trim(),
         rekeningnaam: document.getElementById('customerRekeningnaamInput').value.trim(),
         rekeningnummer: document.getElementById('customerRekeningnummerInput').value.trim(),
       };
-      if (!payload.nummer || !payload.firstName || !payload.name) {
-        alert('Voornaam, achternaam en nummer zijn verplicht'); return;
-      }
-      if (!payload.language) {
-        alert('Kies een land / taal'); document.getElementById('customerLanguageInput').focus(); return;
+      const missing = [];
+      if (!payload.firstName) missing.push('voornaam');
+      if (!payload.name) missing.push('achternaam');
+      if (!payload.nummer) missing.push('login');
+      if (!payload.language) missing.push('land / taal');
+      if (!payload.rekeningnaam) missing.push('rekeningnaam');
+      if (!payload.rekeningnummer) missing.push('rekeningnummer');
+      if (missing.length) { alert('Vul nog in: ' + missing.join(', ')); return; }
+      if (payload.nummer !== editingCustomerOriginalNummer && !/^\d{4}$/.test(payload.nummer)) {
+        alert('Login moet uit 4 cijfers bestaan'); document.getElementById('customerNumberInput').focus(); return;
       }
       try {
         const data = await postData(payload);
