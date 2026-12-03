@@ -191,25 +191,28 @@
             <button type="button" data-tab="aanvraag" onclick="setInkoopTab('aanvraag')">Inruil-aanvragen <span id="inkCntAanvraag" class="ink-count">0</span></button>
             <button type="button" data-tab="verkl" onclick="setInkoopTab('verkl')">Inkoopverklaringen <span id="inkCntVerkl" class="ink-count">0</span></button>
           </div>
-          <div id="inkConcept" class="hidden mt-5 border border-gray-200 rounded-xl bg-gray-50 p-4">
+          <div id="inkConcept" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto"><div class="max-w-2xl mx-auto px-4 py-8 sm:py-14">
             <div class="flex items-center justify-between mb-3">
-              <h4 class="font-extrabold text-gray-900">Verklaring klaarzetten</h4>
+              <h4 class="font-extrabold text-gray-900 text-xl">Inkoopverklaring</h4>
               <button type="button" onclick="closeInkoopConcept()" class="w-8 h-8 rounded-full text-gray-400 hover:text-gray-800 hover:bg-gray-200 text-xl leading-none">&times;</button>
             </div>
-            <p class="text-xs text-gray-500 mb-3">Kies een bestaande klant of typ een nieuwe naam, en vul producten met afgesproken prijzen in. Daarna laat je de klant meteen tekenen op dit scherm, of je stuurt de link.</p>
+            <p class="text-sm text-gray-500 mb-5">Vul je naam, e-mail en taal in en de producten met de afgesproken prijzen. Daarna teken je direct op dit scherm, of je krijgt de link per mail.</p>
             <div id="inkConceptForm">
               <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 mb-3">
-                <input id="inkCName" type="text" maxlength="120" list="inkCCustomers" autocomplete="off" placeholder="Klant (zoek bestaande of typ nieuwe naam)" oninput="fillConceptCustomer()" class="p-2.5 rounded-lg border border-gray-300 text-sm"><datalist id="inkCCustomers"></datalist>
-                <input id="inkCEmail" type="email" maxlength="160" placeholder="E-mail (mag klant ook invullen)" class="p-2.5 rounded-lg border border-gray-300 text-sm">
-                <select id="inkCLang" class="p-2.5 rounded-lg border border-gray-300 text-sm"><option>NL</option><option>EN</option><option>DE</option><option>FR</option></select>
+                <input id="inkCName" type="text" maxlength="120" list="inkCCustomers" autocomplete="off" placeholder="Naam" oninput="fillConceptCustomer()" class="p-2.5 rounded-lg border border-gray-300 text-sm"><datalist id="inkCCustomers"></datalist>
+                <input id="inkCEmail" type="email" maxlength="160" placeholder="E-mail" class="p-2.5 rounded-lg border border-gray-300 text-sm">
+                <select id="inkCLang" title="Taal van verklaring en mail" class="pl-3 pr-8 py-2.5 rounded-lg border border-gray-300 text-sm bg-white min-w-[110px]"><option value="NL">🇳🇱 NL</option><option value="EN">🇬🇧 EN</option><option value="DE">🇩🇪 DE</option><option value="FR">🇫🇷 FR</option></select>
               </div>
               <div id="inkCItems" class="space-y-2"></div>
               <button type="button" onclick="addConceptItem(true)" class="mt-2 w-full py-2 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400">+ Product</button>
               <p id="inkCErr" class="hidden text-sm text-red-700 mt-3"></p>
-              <button id="inkCBtn" type="button" onclick="createInkoopConcept()" class="mt-3 px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">Teken-link maken</button>
+              <div class="flex flex-wrap gap-2 mt-4">
+                <button id="inkCBtn" type="button" onclick="createInkoopConcept(false)" class="px-4 py-2.5 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">Teken-link maken</button>
+                <button id="inkCBtnMail" type="button" onclick="createInkoopConcept(true)" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>Link maken + mailen</button>
+              </div>
             </div>
             <div id="inkCResult" class="hidden"></div>
-          </div>
+          </div></div>
           <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
             <div class="seg">
               <button data-f="open" onclick="setInkoopFilter('open')">Open</button>
@@ -1721,7 +1724,7 @@
         el.classList.toggle('hidden', el.dataset.tab !== t);
       });
       document.getElementById('inkSub').textContent = INK_SUB[t];
-      if (t !== 'verkl') document.getElementById('inkConcept').classList.add('hidden');
+      if (t !== 'verkl') closeInkoopConcept();
       renderInkoop();
     }
     const inkoopOpen = new Set();
@@ -1918,13 +1921,22 @@
     // --- verklaring klaarzetten (crew) -> klant tekent via eigen link ---------------
     const SIGN_LINK_RE = /^https:\/\/surf-center\.github\.io\/my-balance\/inkoopverklaring\.html#t=[a-f0-9]{40}$/;
 
+    const SIGN_MAIL = {
+      NL: { subject: 'Je inkoopverklaring van Surfcenter \u270D\uFE0F', body: 'Hi {{FirstName}},\n\nBedankt! Hieronder staat je inkoopverklaring klaar. Controleer de producten en prijzen en teken digitaal, dat duurt maar een minuutje:\n\n\uD83D\uDC49 {{Link}}\n\nNa het tekenen krijg je een kopie per mail. Vragen? Stuur gerust een reply op deze mail.\n\nGroet,\nSurfcenter' },
+      EN: { subject: 'Your purchase declaration from Surfcenter \u270D\uFE0F', body: 'Hi {{FirstName}},\n\nThank you! Your purchase declaration is ready. Please check the products and prices and sign digitally, it only takes a minute:\n\n\uD83D\uDC49 {{Link}}\n\nAfter signing you will receive a copy by email. Any questions? Just reply to this email.\n\nKind regards,\nSurfcenter' },
+      DE: { subject: 'Deine Ankaufserkl\u00E4rung von Surfcenter \u270D\uFE0F', body: 'Hallo {{FirstName}},\n\nvielen Dank! Deine Ankaufserkl\u00E4rung ist bereit. Bitte pr\u00FCfe die Produkte und Preise und unterschreibe digital, das dauert nur eine Minute:\n\n\uD83D\uDC49 {{Link}}\n\nNach der Unterschrift erh\u00E4ltst du eine Kopie per E-Mail. Fragen? Antworte einfach auf diese E-Mail.\n\nViele Gr\u00FC\u00DFe,\nSurfcenter' },
+      FR: { subject: 'Ta d\u00E9claration d\u2019achat Surfcenter \u270D\uFE0F', body: 'Bonjour {{FirstName}},\n\nMerci ! Ta d\u00E9claration d\u2019achat est pr\u00EAte. V\u00E9rifie les produits et les prix et signe en ligne, cela ne prend qu\u2019une minute :\n\n\uD83D\uDC49 {{Link}}\n\nApr\u00E8s la signature, tu recevras une copie par e-mail. Des questions ? R\u00E9ponds simplement \u00E0 cet e-mail.\n\nCordialement,\nSurfcenter' }
+    };
     function signMailHref(link, name, email, lang) {
-      const en = String(lang || 'NL').toUpperCase() !== 'NL';
-      const subject = en ? 'Your purchase declaration from Surfcenter' : 'Je inkoopverklaring van Surfcenter';
-      const body = (en ? 'Hi ' : 'Hoi ') + (name || '') + ',\n\n' +
-        (en ? 'Please check the products and prices and sign your purchase declaration here:\n' : 'Controleer de producten en prijzen en teken hier je inkoopverklaring:\n') +
-        link + '\n\n' + (en ? 'Kind regards,\nSurfcenter' : 'Groet,\nSurfcenter');
-      return 'mailto:' + encodeURIComponent(email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      const L = ['NL', 'EN', 'DE', 'FR'].includes(String(lang || '').toUpperCase().trim()) ? String(lang).toUpperCase().trim() : 'NL';
+      const key = L === 'NL' ? 'inkoopverklaring' : 'inkoopverklaring ' + L.toLowerCase();
+      const own = (typeof adminTemplates !== 'undefined' && adminTemplates || []).find(t => String(t.key || '').trim().toLowerCase() === key);
+      const tpl = own && own.body ? own : SIGN_MAIL[L];
+      const first = String(name || '').trim().split(/\s+/)[0] || '';
+      const fill = str => String(str || '').split('{{FirstName}}').join(first).split('{{Name}}').join(name || '').split('{{Link}}').join(link);
+      let body = fill(tpl.body);
+      if (body.indexOf(link) === -1) body += '\n\n' + link;
+      return 'mailto:' + encodeURIComponent(email || '') + '?subject=' + encodeURIComponent(fill(tpl.subject || SIGN_MAIL[L].subject)) + '&body=' + encodeURIComponent(body);
     }
 
     function signLinkButtons(link, name, email, lang, noOpen) {
@@ -1932,7 +1944,7 @@
       const cls = 'px-3 py-1.5 rounded-lg text-xs font-bold';
       return `<button type="button" data-copy="${escapeHtml(link)}" class="ink-copy ${cls} bg-white border border-gray-300 hover:bg-gray-100 text-gray-800">Kopieer link</button>` +
         (noOpen ? '' : `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="${cls} inline-flex items-center gap-1.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Nu laten tekenen</a>`) +
-        `<a href="${escapeHtml(signMailHref(link, name, email, lang))}" class="${cls} bg-black hover:bg-gray-800 text-white">Mail link</a>`;
+        `<a href="${escapeHtml(signMailHref(link, name, email, lang))}" class="${cls} bg-black hover:bg-gray-800 text-white">Mail link ${escapeHtml(languageFlag(lang || 'NL'))}</a>`;
     }
 
     function bindCopyButtons(root) {
@@ -1970,6 +1982,7 @@
       document.getElementById('inkCCustomers').innerHTML = (adminCustomers || []).filter(c => c && c.name)
         .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.email || '')}</option>`).join('');
       document.getElementById('inkConcept').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
       document.getElementById('inkConceptForm').classList.remove('hidden');
       document.getElementById('inkCResult').classList.add('hidden');
       document.getElementById('inkCErr').classList.add('hidden');
@@ -1979,10 +1992,11 @@
       addConceptItem(false);
       document.getElementById('inkCName').focus();
     }
-    function closeInkoopConcept() { document.getElementById('inkConcept').classList.add('hidden'); }
+    function closeInkoopConcept() { document.getElementById('inkConcept').classList.add('hidden'); document.body.style.overflow = ''; }
 
-    async function createInkoopConcept() {
-      const err = document.getElementById('inkCErr'), btn = document.getElementById('inkCBtn');
+    async function createInkoopConcept(mail) {
+      const err = document.getElementById('inkCErr'), btn = document.getElementById(mail ? 'inkCBtnMail' : 'inkCBtn');
+      const btnHtml = btn.innerHTML;
       err.classList.add('hidden');
       const name = document.getElementById('inkCName').value.trim();
       const email = document.getElementById('inkCEmail').value.trim();
@@ -1993,23 +2007,26 @@
       const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
       if (!items.length) return fail('Vul minimaal \u00E9\u00E9n product in.');
       if (items.some(i => !(parseFloat(i.prijs) > 0))) return fail('Vul bij elk product een prijs in.');
+      if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Vul een geldig e-mailadres in om de link te mailen.');
       btn.disabled = true; btn.textContent = 'Bezig\u2026';
       try {
         const res = await postData({ action: 'createInkoopConcept', adminCode: adminLoginCode, name, email, lang, items });
         if (!res || !res.success || !SIGN_LINK_RE.test(res.link || '')) throw new Error((res && res.error) || 'Klaarzetten mislukt');
+        if (mail) window.location.href = signMailHref(res.link, name, email, lang);
         const out = document.getElementById('inkCResult');
-        out.innerHTML = `<p class="text-sm text-gray-700 mb-2">Teken-link voor <b>${escapeHtml(name || 'klant')}</b> (${items.length} item${items.length === 1 ? '' : 's'}):</p>
+        out.innerHTML = `<p class="text-sm text-gray-700 mb-2">${mail ? 'Mail geopend in je mailprogramma. ' : ''}Teken-link voor <b>${escapeHtml(name || 'klant')}</b> ${escapeHtml(languageFlag(lang))} (${items.length} item${items.length === 1 ? '' : 's'}):</p>
           <input type="text" readonly value="${escapeHtml(res.link)}" class="w-full p-2 rounded-lg border border-gray-300 text-xs bg-white mb-2" onclick="this.select()">
           <a href="${escapeHtml(res.link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 mb-3 bg-black hover:bg-gray-800 text-white font-bold rounded-lg">Nu laten tekenen op dit scherm</a>
           <p class="text-xs text-gray-500 mb-2">Of stuur de link:</p>
           <div class="flex flex-wrap gap-2">${signLinkButtons(res.link, name, email, lang, true)}
-          <button type="button" onclick="openInkoopConcept()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Nog een klaarzetten</button></div>`;
+          <button type="button" onclick="openInkoopConcept()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Nog een klaarzetten</button>
+          <button type="button" onclick="closeInkoopConcept()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Sluiten</button></div>`;
         bindCopyButtons(out);
         document.getElementById('inkConceptForm').classList.add('hidden');
         out.classList.remove('hidden');
         await loadInkoop(true);
       } catch (x) { fail(x.message || String(x)); }
-      finally { btn.disabled = false; btn.textContent = 'Teken-link maken'; }
+      finally { btn.disabled = false; btn.innerHTML = btnHtml; }
     }
 
     async function refreshSelectedCustomer() {
