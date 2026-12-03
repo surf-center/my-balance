@@ -82,7 +82,7 @@
       </div>
       <div id="buyNoWrap" class="hidden mt-3 rounded-xl bg-sky-50 border border-sky-100 p-4 text-sm text-gray-700 leading-relaxed">
         <b id="tConsT" class="block text-gray-900 mb-1"></b><span id="tConsP"></span>
-        <a id="consLink" href="#" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1 font-bold text-gray-900 underline"></a>
+        <a id="consLink" href="#" onclick="event.preventDefault(); setKind('consignatie')" class="mt-2 inline-flex items-center gap-1 font-bold text-gray-900 underline"></a>
       </div>
     </div>
 
@@ -203,6 +203,11 @@
             errPhoto: 'Cette photo n’a pas pu être lue.' }
     };
 
+    // inruil (standaard) of consignatie-aanvraag (?type=consignatie); alleen in aanbod-modus
+    const INRUIL_T = {"NL": {"title": "Ruil je gear in", "intro": "Koop je nieuwe gear bij ons? Vertel wat je wilt inruilen en we doen je zo snel mogelijk een voorstel. De inruilwaarde verrekenen we met je nieuwe aankoop.", "consT": "Alleen verkopen? Kies consignatie", "consP": "Inruilen kan alleen samen met nieuwe gear. Wil je alleen verkopen? Dan verkopen wij je gear voor je. Je volgt alles in je eigen portal en houdt er meestal meer aan over.", "consLink": "Start een consignatie-aanvraag →"}, "EN": {"title": "Trade in your gear", "intro": "Buying new gear from us? Tell us what you would like to trade in and we will send you a proposal as soon as possible. We deduct the trade-in value from your new purchase.", "consT": "Just want to sell? Choose consignment", "consP": "Trade-in is only possible together with new gear. Just want to sell? Then we sell your gear for you. You follow everything in your own portal and usually end up with more.", "consLink": "Start a consignment request →"}, "DE": {"title": "Tausche dein Material ein", "intro": "Kaufst du neues Material bei uns? Sag uns, was du eintauschen möchtest, und wir melden uns so schnell wie möglich mit einem Vorschlag. Den Eintauschwert verrechnen wir mit deinem neuen Kauf.", "consT": "Nur verkaufen? Wähle Kommission", "consP": "Eintauschen ist nur zusammen mit neuem Material möglich. Möchtest du nur verkaufen? Dann verkaufen wir dein Material für dich. Du siehst alles in deinem eigenen Portal und bekommst meist mehr dafür.", "consLink": "Kommissionsanfrage starten →"}, "FR": {"title": "Fais reprendre ton matériel", "intro": "Tu achètes du matériel neuf chez nous ? Dis-nous ce que tu veux faire reprendre et nous te faisons une proposition dès que possible. Nous déduisons la valeur de reprise de ton nouvel achat.", "consT": "Juste vendre ? Choisis le dépôt-vente", "consP": "La reprise n’est possible qu’avec l’achat de matériel neuf. Tu veux juste vendre ? Nous vendons ton matériel pour toi. Tu suis tout dans ton propre portail et tu en tires souvent plus.", "consLink": "Faire une demande de dépôt-vente →"}};
+    const CONS_T = {"NL": {"title": "Consignatie-aanvraag", "intro": "Vertel wat je wilt verkopen en voeg een paar foto’s toe. We nemen contact met je op met een voorstel. Breng nog niets langs voordat je van ons hebt gehoord.", "gear": "Wat wil je laten verkopen?", "priceOffer": "Prijs in gedachten", "send": "Aanvraag versturen", "doneTitle": "Bedankt, we hebben je aanvraag!", "doneText": "We bekijken je gear en nemen contact met je op met een voorstel. Wacht daar bij voorkeur op voordat je iets langsbrengt.", "again": "Nog iets aanmelden"}, "EN": {"title": "Consignment request", "intro": "Tell us what you would like to sell and add a few photos. We will get back to you with a proposal. Please don’t bring anything in before you have heard from us.", "gear": "What would you like us to sell?", "priceOffer": "Price in mind", "send": "Send request", "doneTitle": "Thanks, we’ve got your request!", "doneText": "We will review your gear and get back to you with a proposal. Please wait for our reply before bringing anything in.", "again": "Add another item"}, "DE": {"title": "Kommissionsanfrage", "intro": "Sag uns, was du verkaufen möchtest, und füge ein paar Fotos hinzu. Wir melden uns mit einem Vorschlag. Bitte bring nichts vorbei, bevor du von uns gehört hast.", "gear": "Was sollen wir für dich verkaufen?", "priceOffer": "Preisvorstellung", "send": "Anfrage senden", "doneTitle": "Danke, wir haben deine Anfrage!", "doneText": "Wir prüfen dein Material und melden uns mit einem Vorschlag. Bitte warte darauf, bevor du etwas vorbeibringst.", "again": "Noch etwas anmelden"}, "FR": {"title": "Demande de dépôt-vente", "intro": "Dis-nous ce que tu veux vendre et ajoute quelques photos. Nous revenons vers toi avec une proposition. Merci de ne rien apporter avant d’avoir eu de nos nouvelles.", "gear": "Que veux-tu que nous vendions ?", "priceOffer": "Prix envisagé", "send": "Envoyer la demande", "doneTitle": "Merci, nous avons reçu ta demande !", "doneText": "Nous examinons ton matériel et revenons vers toi avec une proposition. Merci d’attendre notre réponse avant d’apporter quoi que ce soit.", "again": "Ajouter un autre article"}};
+    let kind = /^consign/i.test(new URLSearchParams(location.search).get('type') || '') ? 'consignatie' : 'inruil';
+
     function detectLang() {
       const q = (new URLSearchParams(location.search).get('lang') || '').toUpperCase();
       if (T[q]) return q;
@@ -214,7 +219,21 @@
     const photos = [];   // dataURL's (verkleind, JPEG)
     // Klaargezette verklaring: inkoopverklaring.html#t=<token> (crew zet items + prijzen klaar, klant tekent)
     const signToken = mode === 'akkoord' ? ((location.hash.match(/(?:^#|&)t=([a-f0-9]{40})\b/) || [])[1] || '') : '';
-    const tr = k => (T[lang] || T.EN)[k] || T.EN[k] || k;
+    const trBase = k => (T[lang] || T.EN)[k] || T.EN[k] || k;
+    const tr = k => {
+      if (mode === 'aanbod') {
+        const o = kind === 'consignatie' ? CONS_T : INRUIL_T;
+        const v = (o[lang] || o.EN)[k];
+        if (v) return v;
+      }
+      return trBase(k);
+    };
+    function setKind(k) {
+      kind = k;
+      try { const u = new URL(location.href); if (k === 'consignatie') u.searchParams.set('type', 'consignatie'); else u.searchParams.delete('type'); history.replaceState(null, '', u); } catch (e) {}
+      setMode();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     const $ = id => document.getElementById(id);
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -233,7 +252,7 @@
       $('tIntro').textContent = tr(signToken ? 'introToken' : ak ? 'introAgreed' : 'intro');
       $('tPriceHead').textContent = tr(ak ? 'priceAgreed' : 'priceOffer');
       $('interest').placeholder = tr('interestPh');
-      $('consLink').href = lang === 'NL' ? 'https://surf-center.com/nl/consignatie' : 'https://surf-center.com/en/consignment';
+      $('consLink').href = '?type=consignatie&lang=' + lang.toLowerCase();
       $('sendBtn').textContent = tr(ak ? 'sendAgreed' : 'send');
       document.querySelectorAll('.item').forEach(relabelItem);
       $('langBar').innerHTML = Object.keys(T).map(l =>
@@ -245,7 +264,7 @@
       const ak = mode === 'akkoord';
       $('declWrap').classList.toggle('hidden', !ak);
       $('addressWrap').classList.toggle('hidden', !ak);
-      $('interestWrap').classList.toggle('hidden', ak);
+      $('interestWrap').classList.toggle('hidden', ak || kind === 'consignatie');
       $('err').classList.add('hidden');
       applyTexts();
       if (ak) initSignaturePad();
@@ -401,9 +420,9 @@
       if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) return showErr(tr('errEmail'));
       if (!items.length) return showErr(tr('errItems'));
       if (ak && items.some(it => !(parseFloat(it.prijs) > 0))) return showErr(tr('errPrice'));
-      if (!ak && !buyChoice()) { $('interestWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); return showErr(tr('errBuy')); }
+      if (!ak && kind !== 'consignatie' && !buyChoice()) { $('interestWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); return showErr(tr('errBuy')); }
       // interesse gaat mee in de opmerking (eerste regel), zodat de crew het direct ziet
-      const interestLine = ak ? '' : (buyChoice() === 'ja' ? 'Interesse: ' + ($('interest').value.trim() || 'ja, wil iets nieuws kopen') : 'Interesse: geen, alleen verkopen');
+      const interestLine = ak ? '' : kind === 'consignatie' ? 'Type: consignatie-aanvraag' : (buyChoice() === 'ja' ? 'Interesse: ' + ($('interest').value.trim() || 'ja, wil iets nieuws kopen') : 'Interesse: geen, alleen verkopen');
       const opmerking = [interestLine, $('opmerking').value.trim()].filter(Boolean).join('\n').slice(0, 1500);
       if (ak && !sigInk) return showErr(tr('errSig'));
       const btn = $('sendBtn');
