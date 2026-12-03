@@ -232,7 +232,7 @@
       $('tIntro').textContent = tr(signToken ? 'introToken' : ak ? 'introAgreed' : 'intro');
       $('tPriceHead').textContent = tr(ak ? 'priceAgreed' : 'priceOffer');
       $('interest').placeholder = tr('interestPh');
-      $('consLink').href = lang === 'NL' ? 'https://surf-center.com/nl/inruil#consignatie' : 'https://surf-center.com/en/trade-in#consignatie';
+      $('consLink').href = lang === 'NL' ? 'https://surf-center.com/nl/consignatie' : 'https://surf-center.com/en/consignment';
       $('sendBtn').textContent = tr(ak ? 'sendAgreed' : 'send');
       document.querySelectorAll('.item').forEach(relabelItem);
       $('langBar').innerHTML = Object.keys(T).map(l =>
