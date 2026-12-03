@@ -1274,7 +1274,6 @@
       const BM = BUY_MAIL[BUY_MAIL[lang] ? lang : 'EN'];
       document.getElementById('customerAddLabel').textContent = BM.add;
       document.getElementById('customerAddBtn').href = 'https://surf-center.github.io/my-balance/inkoop.html?type=consignatie&lang=' + (BUY_MAIL[lang] ? lang : 'EN');
-      document.getElementById('customerBuyBtn').classList.toggle('hidden', !(disp90 > 0));
       document.getElementById('customerMainActions').classList.toggle('hidden', !customerLoginCode);
 
       const container = document.getElementById('productContainer');
