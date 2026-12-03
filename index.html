@@ -16,7 +16,7 @@
     #loginCode:focus { box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.45); }
     .spinner { border: 4px solid rgba(255,255,255,0.1); border-left-color: #fff; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .front-card { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; }
+    .front-card { display: flex; flex-direction: column; }
     .status-dot { width: 10px; height: 10px; min-width: 10px; border-radius: 9999px; display: inline-block; margin-top: 4px; }
     .status-green { background-color: #22c55e; }
     .status-black { background-color: #111827; }
@@ -103,12 +103,12 @@
 
   <!-- LOGIN SCREEN -->
   <div id="inputScreen" class="front-card w-full max-w-md mx-auto bg-black rounded-2xl shadow-2xl overflow-hidden transition-all">
-    <div class="flex flex-col items-center px-8 pt-10 pb-8">
+    <div class="flex flex-col items-center px-8 pt-9 pb-6">
       <img src="https://i.postimg.cc/8zK9B9HC/logo.png" alt="Logo" class="w-full max-w-[200px] object-contain mb-3">
       <p class="text-white/40 text-sm tracking-wide">Check your consignment status</p>
     </div>
-    <div class="px-6 pb-10">
-      <input type="text" id="loginCode" placeholder="Login code"
+    <div class="px-6 pb-7">
+      <input type="text" id="loginCode" placeholder="Login" autocomplete="off"
         class="w-full px-4 py-4 text-center text-lg font-bold text-gray-900 bg-white rounded-xl placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400"
         autofocus onkeyup="checkEnter(event)">
       <div id="loadingState" class="hidden flex items-center justify-center pt-4 text-white/70 text-sm">
@@ -125,7 +125,7 @@
       </div>
       <div class="text-right flex-shrink-0">
         <div class="flex items-center justify-end gap-2">
-          <a href="https://surf-center.com/en/trade-in" target="_blank"
+          <a href="https://surf-center.com/en/consignment" target="_blank"
             class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-xs font-bold hover:bg-gray-200">i</a>
           <span id="customerPayout90" class="text-2xl font-black text-gray-900 leading-none"></span>
         </div>
@@ -255,7 +255,7 @@
             </div>
             <div class="text-right">
               <div class="flex items-center justify-end gap-2">
-                <a href="https://surf-center.com/en/trade-in" target="_blank"
+                <a href="https://surf-center.com/en/consignment" target="_blank"
                   class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-xs font-bold hover:bg-gray-200">i</a>
                 <p id="adminCustomerPayout90" class="text-3xl font-black text-gray-900 leading-none text-right"></p>
               </div>
@@ -266,25 +266,26 @@
 
           <!-- ACTIONS -->
           <div class="mt-6 pt-6 border-t border-gray-100">
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openProductEditor(null, selectedCustomer)"
-                class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg text-sm whitespace-nowrap transition">
-                Add product
+            <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Add</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="openProductEditor(null, selectedCustomer)" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-cyan-600 hover:bg-cyan-500 text-white">
+                <span class="text-sm font-bold">+ Product</span><span class="text-[11px] opacity-75">consignatie</span>
               </button>
-              <button onclick="openTransactionModal('aankoop')"
-                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-lg text-sm whitespace-nowrap transition">
-                Add purchase
+              <button onclick="openTransactionModal('aankoop')" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-gray-100 hover:bg-gray-200 text-gray-800">
+                <span class="text-sm font-bold">+ Purchase</span><span class="text-[11px] text-gray-500">wij kopen in</span>
               </button>
-              <button onclick="openAddPaymentModal()"
-                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-lg text-sm whitespace-nowrap transition">
-                Add payment
-              </button>
-              <button onclick="openDeclarationModal()"
-                class="px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm whitespace-nowrap transition">
-                Inkoopverklaring tekenen
+              <button onclick="openAddPaymentModal()" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-gray-100 hover:bg-gray-200 text-gray-800">
+                <span class="text-sm font-bold">+ Payment</span><span class="text-[11px] text-gray-500">uitbetaling</span>
               </button>
             </div>
-            <div id="adminDeclarations" class="hidden mt-4 flex flex-wrap gap-2"></div>
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Inkoopverklaringen</p>
+              <button onclick="openDeclarationModal()"
+                class="px-3 py-1.5 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-xs whitespace-nowrap transition">
+                + Tekenen
+              </button>
+            </div>
+            <div id="adminDeclarations" class="hidden mt-2 flex flex-wrap gap-2"></div>
           </div>
 
           <!-- OVERVIEW: advertenties / verkocht / transacties -->
@@ -436,6 +437,7 @@
           <div id="templateList" class="space-y-2"></div>
         </div>
         <div class="border border-gray-200 rounded-2xl p-5 overflow-y-auto text-left">
+          <div id="tmplLangBar" class="hidden flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-gray-100"></div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label class="block text-sm font-bold text-gray-600 mb-2">Template key</label>
@@ -487,8 +489,8 @@
   </div>
 
   <!-- CUSTOMER EDITOR MODAL -->
-  <div id="customerEditorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
-    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 text-left">
+  <div id="customerEditorModal" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto">
+    <div class="w-full max-w-2xl mx-auto px-4 py-8 sm:py-14 text-left">
       <div class="flex justify-between items-center mb-4">
         <div>
           <h3 id="customerEditorTitle" class="text-xl font-extrabold text-gray-800">Edit customer</h3>
@@ -499,27 +501,39 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Voornaam</label>
-          <input id="customerFirstNameInput" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerFirstNameInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Achternaam</label>
-          <input id="customerLastNameInput" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerLastNameInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Nummer (login)</label>
-          <input id="customerNumberInput" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerNumberInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
+          <label class="block text-sm font-bold text-gray-600 mb-2">Land / taal <span class="text-red-500">*</span></label>
+          <select id="customerLanguageInput" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left">
+            <option value="">-- kies --</option>
+            <option value="NL">&#x1F1F3;&#x1F1F1; Nederland (NL)</option>
+            <option value="EN">&#x1F1EC;&#x1F1E7; Engels (EN)</option>
+            <option value="DE">&#x1F1E9;&#x1F1EA; Duitsland (DE)</option>
+            <option value="FR">&#x1F1EB;&#x1F1F7; Frankrijk (FR)</option>
+            <option value="ES">&#x1F1EA;&#x1F1F8; Spanje (ES)</option>
+            <option value="IT">&#x1F1EE;&#x1F1F9; Italië (IT)</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
           <label class="block text-sm font-bold text-gray-600 mb-2">Email</label>
-          <input id="customerEmailInput" type="email" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerEmailInput" autocomplete="off" type="email" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Rekeningnaam</label>
-          <input id="customerRekeningnaamInput" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerRekeningnaamInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">Rekeningnummer</label>
-          <input id="customerRekeningnummerInput" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
+          <input id="customerRekeningnummerInput" autocomplete="off" type="text" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left" />
         </div>
       </div>
       <div class="flex gap-3 mt-6">
@@ -1479,8 +1493,8 @@
         a.rel = 'noopener noreferrer';
         const date = formatDate(d.date);
         if (admin) {
-          a.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700';
-          a.textContent = `\u{1F4C4} ${date} \u00B7 ${d.type === 'inkoop' ? 'verkoop' : 'consignatie'} \u00B7 ${d.count || 0} st.`;
+          a.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700';
+          a.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(date)}</span><span class="font-semibold text-gray-400">${d.type === 'inkoop' ? 'verkoop' : 'consignatie'} \u00B7 ${d.count || 0} st.</span>`;
         } else {
           a.className = 'flex items-center justify-between gap-3 w-full py-3 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition text-sm';
           a.innerHTML = `<span class="flex items-center gap-2"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>${escapeHtml(t(lang, 'viewDeclaration'))}</span>`;
@@ -2369,32 +2383,111 @@
       document.getElementById('templateManagerModal').classList.add('hidden');
     }
 
-    function renderTemplateList() {
-      const container = document.getElementById('templateList');
-      container.innerHTML = '';
+    // Templates bundelen: één kaart per template, talen als vlaggen (in de sheet blijft elke taal een eigen regel)
+    const TMPL_LANGS = ['NL', 'EN', 'DE', 'FR', 'ES', 'IT'];
+    let tmplGroups = [];
+    let currentTmplGroup = null;
+
+    function tmplBaseName(t) {
+      const key = String(t.key || '').trim();
+      const L = String(t.language || '').toUpperCase().trim();
+      if (!L) return key;
+      const m = key.match(/^(.*?)(?:[\s_-]+([A-Za-z]{2})|([A-Z]{2}))\s*$/);
+      if (m && String(m[2] || m[3] || '').toUpperCase() === L && m[1].trim()) return m[1].trim();
+      return key;
+    }
+
+    function allTemplatesWithDefaults() {
       const hasInk = L => adminTemplates.some(t => t.type === 'inkoopverklaring' && String(t.language || '').toUpperCase() === L)
         || adminTemplates.some(t => String(t.key || '').trim().toLowerCase() === (L === 'NL' ? 'inkoopverklaring' : 'inkoopverklaring ' + L.toLowerCase()));
       const virt = (typeof SIGN_MAIL !== 'undefined') ? Object.keys(SIGN_MAIL).filter(L => !hasInk(L)).map(L => ({
         key: 'Inkoopverklaring ' + L, type: 'inkoopverklaring', language: L, subject: SIGN_MAIL[L].subject, body: SIGN_MAIL[L].body, _default: true })) : [];
-      const all = adminTemplates.concat(virt);
-      if (!all.length) {
+      return adminTemplates.concat(virt);
+    }
+
+    function buildTmplGroups() {
+      const map = new Map();
+      allTemplatesWithDefaults().forEach(t => {
+        const base = tmplBaseName(t);
+        const id = base.toLowerCase();
+        if (!map.has(id)) map.set(id, { id, base, type: t.type, items: [] });
+        map.get(id).items.push(t);
+      });
+      const order = L => { const i = TMPL_LANGS.indexOf(String(L || '').toUpperCase()); return i === -1 ? (L ? 50 : 99) : i; };
+      tmplGroups = [...map.values()];
+      tmplGroups.forEach(g => g.items.sort((a, b) => order(a.language) - order(b.language)));
+      return tmplGroups;
+    }
+
+    function renderTemplateList() {
+      const container = document.getElementById('templateList');
+      container.innerHTML = '';
+      const groups = buildTmplGroups();
+      if (!groups.length) {
         container.innerHTML = `<div class="text-sm text-gray-400 text-left">No templates found.</div>`;
         return;
       }
-      all.forEach(template => {
-        const flag = languageFlag(template.language);
-        const btn = document.createElement('button');
-        btn.className = 'w-full text-left bg-white hover:bg-cyan-50 border border-gray-200 rounded-xl p-3 transition';
-        btn.innerHTML = `
+      groups.forEach(g => {
+        const first = g.items[0];
+        const allDefault = g.items.every(t => t._default);
+        const active = currentTmplGroup && currentTmplGroup.id === g.id;
+        const card = document.createElement('div');
+        card.className = 'w-full text-left border rounded-xl p-3 transition cursor-pointer ' + (active ? 'bg-cyan-50 border-cyan-300' : 'bg-white hover:bg-cyan-50 border-gray-200');
+        const cnt = {};
+        g.items.forEach(t => { const L = String(t.language || '').toUpperCase(); cnt[L] = (cnt[L] || 0) + 1; });
+        const flags = g.items.map((t, i) => {
+          const L = String(t.language || '').toUpperCase();
+          const dup = cnt[L] > 1;
+          return `<button type="button" data-i="${i}" title="${escapeHtml(t.key)}${dup ? ' (dubbel: deze taal staat er meer dan eens in)' : ''}" class="tmpl-flag inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border ${dup ? 'border-red-400 bg-red-50 text-red-700' : 'border-gray-200 bg-white text-gray-600'} hover:border-cyan-400 text-xs font-bold">${L ? `<span class="text-sm leading-none">${languageFlag(L)}</span>${L}` : 'alle'}</button>`;
+        }).join('');
+        card.innerHTML = `
           <div class="font-bold text-gray-800 text-left flex items-center gap-2">
-            ${flag ? `<span class="text-base leading-none">${flag}</span>` : ''}
-            ${escapeHtml(template.key)}
-            ${template._default ? '<span class="ml-auto text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 rounded-full px-2 py-0.5">standaard</span>' : ''}
+            <span class="truncate">${escapeHtml(g.base)}</span>
+            ${allDefault ? '<span class="ml-auto text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 rounded-full px-2 py-0.5">standaard</span>' : ''}
           </div>
-          <div class="text-sm text-gray-500 mt-1 text-left">${escapeHtml(template.type)} &middot; ${escapeHtml(template.subject)}</div>`;
-        btn.addEventListener('click', () => { loadTemplateIntoForm(template); if (template._default) editingTemplateKey = null; });
-        container.appendChild(btn);
+          <div class="text-sm text-gray-500 mt-1 text-left truncate">${escapeHtml(String(g.type || '').replace(/_/g, ' '))} &middot; ${escapeHtml(first.subject || '')}</div>
+          <div class="flex flex-wrap gap-1 mt-2">${flags}</div>`;
+        card.addEventListener('click', e => {
+          const fb = e.target.closest('.tmpl-flag');
+          openTmplGroup(g, fb ? g.items[+fb.dataset.i] : first);
+        });
+        container.appendChild(card);
       });
+    }
+
+    function openTmplGroup(g, template) {
+      currentTmplGroup = g;
+      loadTemplateIntoForm(template);
+      if (template._default) editingTemplateKey = null;
+      renderTemplateList();
+    }
+
+    function renderTmplLangBar(current) {
+      const bar = document.getElementById('tmplLangBar');
+      const g = currentTmplGroup;
+      if (!g) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+      const curL = String(current.language || '').toUpperCase();
+      const have = g.items.map(t => String(t.language || '').toUpperCase());
+      const chip = (L, on, extra, key) => `<button type="button" data-l="${L}"${key ? ` data-k="${escapeHtml(key)}" title="${escapeHtml(key)}"` : ''} class="tmpl-lang inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-bold ${on ? 'bg-black text-white' : extra ? 'border border-dashed border-gray-300 text-gray-500 hover:border-gray-400 hover:text-gray-800' : 'bg-white border border-gray-300 text-gray-800 hover:bg-gray-100'}">${extra ? '+ ' : ''}${L ? `<span class="leading-none">${languageFlag(L)}</span>${L}` : 'alle talen'}</button>`;
+      const missing = have.includes('') ? [] : TMPL_LANGS.slice(0, 4).filter(L => !have.includes(L));
+      bar.innerHTML = `<span class="text-sm font-bold text-gray-600 mr-1">Taal</span>` +
+        g.items.map(t => { const L = String(t.language || '').toUpperCase(); return chip(L, t.key === current.key || (!current.key && L === curL), false, t.key); }).join('') +
+        missing.map(L => chip(L, false, true)).join('');
+      bar.classList.remove('hidden');
+      bar.querySelectorAll('.tmpl-lang').forEach(b => b.addEventListener('click', () => {
+        const L = b.dataset.l;
+        const t = (b.dataset.k && g.items.find(x => x.key === b.dataset.k)) || g.items.find(x => String(x.language || '').toUpperCase() === L);
+        if (t) { loadTemplateIntoForm(t); if (t._default) editingTemplateKey = null; return; }
+        // nieuwe vertaling: zelfde naam + type, lege tekst
+        editingTemplateKey = null;
+        document.getElementById('templateKeyInput').value = g.base + ' ' + L;
+        document.getElementById('templateTypeInput').value = g.type || 'product';
+        document.getElementById('templateLanguageInput').value = L;
+        document.getElementById('templateSubjectInput').value = '';
+        document.getElementById('templateBodyInput').value = '';
+        renderTmplLangBar({ language: L });
+        document.getElementById('templateSubjectInput').focus();
+      }));
     }
 
     function loadTemplateIntoForm(template) {
@@ -2404,10 +2497,14 @@
       document.getElementById('templateLanguageInput').value = template.language || '';
       document.getElementById('templateSubjectInput').value = template.subject || '';
       document.getElementById('templateBodyInput').value = template.body || '';
+      renderTmplLangBar(template);
     }
 
     function newTemplate() {
       editingTemplateKey = null;
+      currentTmplGroup = null;
+      renderTmplLangBar({});
+      renderTemplateList();
       document.getElementById('templateKeyInput').value = '';
       document.getElementById('templateTypeInput').value = 'product';
       document.getElementById('templateLanguageInput').value = '';
@@ -2432,6 +2529,8 @@
           alert('Template saved');
           editingTemplateKey = payload.key;
           await loadTemplates();
+          const saved = allTemplatesWithDefaults().find(t => t.key === payload.key);
+          if (saved) { buildTmplGroups(); currentTmplGroup = tmplGroups.find(g => g.id === tmplBaseName(saved).toLowerCase()) || null; renderTmplLangBar(saved); }
           renderTemplateList();
         } else { alert(data.error || 'Saving failed'); }
       } catch (err) { console.error(err); alert(err.message || 'Saving failed'); }
@@ -2446,6 +2545,7 @@
       document.getElementById('customerLastNameInput').value = customer?.lastName || '';
       document.getElementById('customerNumberInput').value = customer?.loginCode || '';
       document.getElementById('customerEmailInput').value = customer?.email || '';
+      document.getElementById('customerLanguageInput').value = String(customer?.language || '').toUpperCase().trim();
       document.getElementById('customerRekeningnaamInput').value = customer?.rekeningnaam || '';
       document.getElementById('customerRekeningnummerInput').value = customer?.rekeningnummer || '';
       document.getElementById('customerEditorModal').classList.remove('hidden');
@@ -2463,11 +2563,15 @@
         firstName: document.getElementById('customerFirstNameInput').value.trim(),
         name: document.getElementById('customerLastNameInput').value.trim(),
         email: document.getElementById('customerEmailInput').value.trim(),
+        language: document.getElementById('customerLanguageInput').value,
         rekeningnaam: document.getElementById('customerRekeningnaamInput').value.trim(),
         rekeningnummer: document.getElementById('customerRekeningnummerInput').value.trim(),
       };
       if (!payload.nummer || !payload.firstName || !payload.name) {
         alert('Voornaam, achternaam en nummer zijn verplicht'); return;
+      }
+      if (!payload.language) {
+        alert('Kies een land / taal'); document.getElementById('customerLanguageInput').focus(); return;
       }
       try {
         const data = await postData(payload);
