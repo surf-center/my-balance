@@ -29,6 +29,12 @@
     .seg button { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #6b7280; }
     .seg button:hover { color: #111827; }
     .seg button.active { background: #111827; color: #fff; }
+    .ink-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5e7eb; margin-top: 18px; }
+    .ink-tabs button { padding: 10px 14px; font-size: 14px; font-weight: 700; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
+    .ink-tabs button:hover { color: #111827; }
+    .ink-tabs button.active { color: #111827; border-bottom-color: #111827; }
+    .ink-count { font-size: 11px; font-weight: 700; background: #f3f4f6; color: #4b5563; border-radius: 999px; padding: 1px 8px; }
+    .ink-tabs button.active .ink-count { background: #111827; color: #fff; }
     .ink-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .ink-aangeboden { background: #e0f2fe; color: #0369a1; }
     .ink-akkoord { background: #fff7ed; color: #c2410c; }
@@ -172,14 +178,18 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-gray-200">
             <div>
               <h3 class="text-2xl font-extrabold text-gray-800">Inkoop</h3>
-              <p class="text-sm text-gray-500 mt-1">Aanvragen via het openbare formulier. Los van consignatie; telt niet mee in saldo.</p>
+              <p id="inkSub" class="text-sm text-gray-500 mt-1">Los van consignatie; telt niet mee in saldo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a id="inkoopFormLink" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Openbaar aanbodformulier openen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Aanbodformulier</a>
-              <a href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Lege verklaring om in de winkel te laten tekenen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Verklaring winkel</a>
-              <button onclick="openInkoopConcept()" class="inline-flex items-center gap-2 h-10 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm"><span class="text-lg leading-none">+</span>Verklaring klaarzetten</button>
+              <a id="inkoopFormLink" data-tab="aanvraag" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Openbaar aanbodformulier openen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Aanbodformulier</a>
+              <a data-tab="verkl" href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Lege verklaring om in de winkel te laten tekenen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Verklaring winkel</a>
+              <button data-tab="verkl" onclick="openInkoopConcept()" class="inline-flex items-center gap-2 h-10 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm"><span class="text-lg leading-none">+</span>Verklaring klaarzetten</button>
               <button onclick="loadInkoop(true)" title="Vernieuwen" aria-label="Vernieuwen" class="inline-flex items-center justify-center h-10 w-10 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.1 15a7 7 0 0011.9 2.5L20 15M4 9l3-2.5A7 7 0 0118.9 9"/></svg></button>
             </div>
+          </div>
+          <div class="ink-tabs">
+            <button type="button" data-tab="aanvraag" onclick="setInkoopTab('aanvraag')">Inruil-aanvragen <span id="inkCntAanvraag" class="ink-count">0</span></button>
+            <button type="button" data-tab="verkl" onclick="setInkoopTab('verkl')">Inkoopverklaringen <span id="inkCntVerkl" class="ink-count">0</span></button>
           </div>
           <div id="inkConcept" class="hidden mt-5 border border-gray-200 rounded-xl bg-gray-50 p-4">
             <div class="flex items-center justify-between mb-3">
@@ -1696,6 +1706,24 @@
     const INKOOP_STATUS_LABEL = { concept: 'Te tekenen', aangeboden: 'Aangeboden', akkoord: 'Akkoord', afgewezen: 'Afgewezen', betaald: 'Betaald' };
     let inkoopAanvragen = [];
     let inkoopFilter = 'open';
+    let inkoopTab = 'aanvraag';
+    const inkoopKind = a => (a.bron === 'winkel' ? 'verkl' : 'aanvraag');
+    const INK_SUB = {
+      aanvraag: 'Nieuwe aanbiedingen via het openbare formulier. Los van consignatie; telt niet mee in saldo.',
+      verkl: 'Klaargezette en getekende inkoopverklaringen (winkel of teken-link). Los van consignatie.'
+    };
+
+    function setInkoopTab(t) {
+      inkoopTab = t;
+      document.querySelectorAll('#adminInkoop .ink-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      document.querySelectorAll('#adminInkoop [data-tab]').forEach(el => {
+        if (el.closest('.ink-tabs')) return;
+        el.classList.toggle('hidden', el.dataset.tab !== t);
+      });
+      document.getElementById('inkSub').textContent = INK_SUB[t];
+      if (t !== 'verkl') document.getElementById('inkConcept').classList.add('hidden');
+      renderInkoop();
+    }
     const inkoopOpen = new Set();
 
     function aanvraagStatus(a) {
@@ -1728,6 +1756,7 @@
       document.getElementById('adminEmptyState').classList.add('hidden');
       document.getElementById('adminDetail').classList.add('hidden');
       document.getElementById('adminInkoop').classList.remove('hidden');
+      setInkoopTab(inkoopTab);
       setInkoopFilter(inkoopFilter);
       document.getElementById('inkoopList').innerHTML = '<div class="text-sm text-gray-400">Laden\u2026</div>';
       await loadInkoop(true);
@@ -1742,7 +1771,11 @@
     function renderInkoop() {
       const box = document.getElementById('inkoopList');
       const term = (document.getElementById('inkoopSearch').value || '').trim().toLowerCase();
+      const isOpenA = a => ['concept', 'aangeboden', 'akkoord'].includes(aanvraagStatus(a));
+      document.getElementById('inkCntAanvraag').textContent = inkoopAanvragen.filter(a => inkoopKind(a) === 'aanvraag' && isOpenA(a)).length;
+      document.getElementById('inkCntVerkl').textContent = inkoopAanvragen.filter(a => inkoopKind(a) === 'verkl' && isOpenA(a)).length;
       const list = inkoopAanvragen.filter(a => {
+        if (inkoopKind(a) !== inkoopTab) return false;
         const st = aanvraagStatus(a);
         const isOpen = st === 'concept' || st === 'aangeboden' || st === 'akkoord';
         if (inkoopFilter === 'open' && !isOpen) return false;
@@ -1751,7 +1784,7 @@
         return [a.name, a.email, a.phone, ...a.items.map(i => i.product)].some(v => String(v || '').toLowerCase().includes(term));
       });
       box.innerHTML = '';
-      if (!list.length) { box.innerHTML = '<div class="text-sm text-gray-400">Geen aanvragen.</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="text-sm text-gray-400">' + (inkoopTab === 'verkl' ? 'Geen verklaringen.' : 'Geen aanvragen.') + '</div>'; return; }
       list.forEach(a => box.appendChild(buildAanvraagCard(a)));
     }
 
@@ -1917,6 +1950,7 @@
     }
 
     function openInkoopConcept() {
+      if (inkoopTab !== 'verkl') setInkoopTab('verkl');
       document.getElementById('inkCCustomers').innerHTML = (adminCustomers || []).filter(c => c && c.name)
         .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.email || '')}</option>`).join('');
       document.getElementById('inkConcept').classList.remove('hidden');
