@@ -64,7 +64,7 @@
     <div class="flex items-center gap-2 mb-1.5">
       <span id="tProductHead" class="lbl mb-0 flex-1"></span>
       <span id="tPriceHead" class="lbl mb-0 w-40 shrink-0 hidden sm:block"></span>
-      <span class="w-9 shrink-0 hidden sm:block"></span>
+      <span id="rmHead" class="w-9 shrink-0 hidden"></span>
     </div>
     <div id="items" class="space-y-2"></div>
     <button type="button" id="addBtn" onclick="addItem(true)" class="mt-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800"></button>
@@ -285,8 +285,9 @@
       el.querySelector('.it-price').placeholder = mode === 'akkoord' ? (window.matchMedia('(max-width: 639px)').matches ? tr('priceAgreed') : '0') : (window.matchMedia('(max-width: 639px)').matches ? tr('priceOffer') + ' (' + tr('priceOpt') + ')' : tr('priceOpt'));
       const rm = el.querySelector('.it-remove');
       rm.title = tr('remove');
-      rm.classList.toggle('invisible', items.length < 2 || !!signToken);
-      rm.classList.toggle('max-sm:hidden', items.length < 2 || !!signToken);
+      const single = items.length < 2 || !!signToken;
+      rm.classList.toggle('hidden', single);
+      $('rmHead').classList.toggle('sm:block', !single);
     }
 
     function addItem(focus) {
