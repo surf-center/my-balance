@@ -70,19 +70,8 @@
     <button type="button" id="addBtn" onclick="addItem(true)" class="mt-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800"></button>
 
 
-    <div id="noteWrap" class="mt-6">
-      <label class="lbl" for="opmerking" id="tNote"></label>
-      <textarea id="opmerking" class="fld" rows="3" maxlength="1500"></textarea>
-    </div>
+    <textarea id="opmerking" class="hidden" maxlength="1500"></textarea>
 
-    <div id="photoWrap" class="mt-5">
-      <div id="photoGrid" class="grid grid-cols-4 gap-2"></div>
-      <label id="photoBtn" class="mt-2 flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800 cursor-pointer">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span id="tPhotos"></span>
-        <input id="photoInput" type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this)">
-      </label>
-    </div>
 
     <div id="interestWrap" class="mt-7">
       <span class="lbl" id="tBuy"></span>
@@ -133,7 +122,7 @@
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzapDYRgiPlyNnLL1vQiahNZYLrWaV3FixBGOeNmLd8ggxFjmVtVtOdsMjd79Pq-5YQ_g/exec';
-    const MAX_PHOTOS = 8;
+    const MAX_PHOTOS = 20, MAX_ITEM_PHOTOS = 6;
     const FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', DE: '\uD83C\uDDE9\uD83C\uDDEA', FR: '\uD83C\uDDEB\uD83C\uDDF7' };
 
     const T = {
@@ -205,7 +194,7 @@
 
     // inruil (standaard) of consignatie-aanvraag (?type=consignatie); alleen in aanbod-modus
     const INRUIL_T = {"NL": {"title": "Ruil je gear in", "intro": "Koop je nieuwe gear bij ons? Vertel wat je wilt inruilen en we doen je zo snel mogelijk een voorstel. De inruilwaarde verrekenen we met je nieuwe aankoop.", "consT": "Alleen verkopen? Kies consignatie", "consP": "Inruilen kan alleen samen met nieuwe gear. Wil je alleen verkopen? Dan verkopen wij je gear voor je. Je volgt alles in je eigen portal en houdt er meestal meer aan over.", "consLink": "Start een consignatie-aanvraag →"}, "EN": {"title": "Trade in your gear", "intro": "Buying new gear from us? Tell us what you would like to trade in and we will send you a proposal as soon as possible. We deduct the trade-in value from your new purchase.", "consT": "Just want to sell? Choose consignment", "consP": "Trade-in is only possible together with new gear. Just want to sell? Then we sell your gear for you. You follow everything in your own portal and usually end up with more.", "consLink": "Start a consignment request →"}, "DE": {"title": "Tausche dein Material ein", "intro": "Kaufst du neues Material bei uns? Sag uns, was du eintauschen möchtest, und wir melden uns so schnell wie möglich mit einem Vorschlag. Den Eintauschwert verrechnen wir mit deinem neuen Kauf.", "consT": "Nur verkaufen? Wähle Kommission", "consP": "Eintauschen ist nur zusammen mit neuem Material möglich. Möchtest du nur verkaufen? Dann verkaufen wir dein Material für dich. Du siehst alles in deinem eigenen Portal und bekommst meist mehr dafür.", "consLink": "Kommissionsanfrage starten →"}, "FR": {"title": "Fais reprendre ton matériel", "intro": "Tu achètes du matériel neuf chez nous ? Dis-nous ce que tu veux faire reprendre et nous te faisons une proposition dès que possible. Nous déduisons la valeur de reprise de ton nouvel achat.", "consT": "Juste vendre ? Choisis le dépôt-vente", "consP": "La reprise n’est possible qu’avec l’achat de matériel neuf. Tu veux juste vendre ? Nous vendons ton matériel pour toi. Tu suis tout dans ton propre portail et tu en tires souvent plus.", "consLink": "Faire une demande de dépôt-vente →"}};
-    const CONS_T = {"NL": {"title": "Consignatie-aanvraag", "intro": "Vertel wat je wilt verkopen en voeg een paar foto’s toe. We nemen contact met je op met een voorstel. Breng nog niets langs voordat je van ons hebt gehoord.", "gear": "Wat wil je laten verkopen?", "priceOffer": "Prijs in gedachten", "send": "Aanvraag versturen", "doneTitle": "Bedankt, we hebben je aanvraag!", "doneText": "We bekijken je gear en nemen contact met je op met een voorstel. Wacht daar bij voorkeur op voordat je iets langsbrengt.", "again": "Nog iets aanmelden"}, "EN": {"title": "Consignment request", "intro": "Tell us what you would like to sell and add a few photos. We will get back to you with a proposal. Please don’t bring anything in before you have heard from us.", "gear": "What would you like us to sell?", "priceOffer": "Price in mind", "send": "Send request", "doneTitle": "Thanks, we’ve got your request!", "doneText": "We will review your gear and get back to you with a proposal. Please wait for our reply before bringing anything in.", "again": "Add another item"}, "DE": {"title": "Kommissionsanfrage", "intro": "Sag uns, was du verkaufen möchtest, und füge ein paar Fotos hinzu. Wir melden uns mit einem Vorschlag. Bitte bring nichts vorbei, bevor du von uns gehört hast.", "gear": "Was sollen wir für dich verkaufen?", "priceOffer": "Preisvorstellung", "send": "Anfrage senden", "doneTitle": "Danke, wir haben deine Anfrage!", "doneText": "Wir prüfen dein Material und melden uns mit einem Vorschlag. Bitte warte darauf, bevor du etwas vorbeibringst.", "again": "Noch etwas anmelden"}, "FR": {"title": "Demande de dépôt-vente", "intro": "Dis-nous ce que tu veux vendre et ajoute quelques photos. Nous revenons vers toi avec une proposition. Merci de ne rien apporter avant d’avoir eu de nos nouvelles.", "gear": "Que veux-tu que nous vendions ?", "priceOffer": "Prix envisagé", "send": "Envoyer la demande", "doneTitle": "Merci, nous avons reçu ta demande !", "doneText": "Nous examinons ton matériel et revenons vers toi avec une proposition. Merci d’attendre notre réponse avant d’apporter quoi que ce soit.", "again": "Ajouter un autre article"}};
+    const CONS_T = {"NL": {"title": "Consignatie-aanvraag", "intro": "Vertel wat je wilt verkopen en voeg een paar foto’s toe. We nemen contact met je op met een voorstel. Breng nog niets langs voordat je van ons hebt gehoord.", "priceOffer": "Prijs in gedachten", "send": "Aanvraag versturen", "doneTitle": "Bedankt, we hebben je aanvraag!", "doneText": "We bekijken je gear en nemen contact met je op met een voorstel. Wacht daar bij voorkeur op voordat je iets langsbrengt.", "again": "Nog iets aanmelden"}, "EN": {"title": "Consignment request", "intro": "Tell us what you would like to sell and add a few photos. We will get back to you with a proposal. Please don’t bring anything in before you have heard from us.", "priceOffer": "Price in mind", "send": "Send request", "doneTitle": "Thanks, we’ve got your request!", "doneText": "We will review your gear and get back to you with a proposal. Please wait for our reply before bringing anything in.", "again": "Add another item"}, "DE": {"title": "Kommissionsanfrage", "intro": "Sag uns, was du verkaufen möchtest, und füge ein paar Fotos hinzu. Wir melden uns mit einem Vorschlag. Bitte bring nichts vorbei, bevor du von uns gehört hast.", "priceOffer": "Preisvorstellung", "send": "Anfrage senden", "doneTitle": "Danke, wir haben deine Anfrage!", "doneText": "Wir prüfen dein Material und melden uns mit einem Vorschlag. Bitte warte darauf, bevor du etwas vorbeibringst.", "again": "Noch etwas anmelden"}, "FR": {"title": "Demande de dépôt-vente", "intro": "Dis-nous ce que tu veux vendre et ajoute quelques photos. Nous revenons vers toi avec une proposition. Merci de ne rien apporter avant d’avoir eu de nos nouvelles.", "priceOffer": "Prix envisagé", "send": "Envoyer la demande", "doneTitle": "Merci, nous avons reçu ta demande !", "doneText": "Nous examinons ton matériel et revenons vers toi avec une proposition. Merci d’attendre notre réponse avant d’apporter quoi que ce soit.", "again": "Ajouter un autre article"}};
     let kind = /^consign/i.test(new URLSearchParams(location.search).get('type') || '') ? 'consignatie' : 'inruil';
 
     function detectLang() {
@@ -216,7 +205,7 @@
     }
     let lang = detectLang();
     const mode = document.documentElement.dataset.mode === 'akkoord' ? 'akkoord' : 'aanbod';   // aanbod = inkoop.html, akkoord = inkoopverklaring.html
-    const photos = [];   // dataURL's (verkleind, JPEG)
+    const totalPhotos = () => [...document.querySelectorAll('.item')].reduce((s, el) => s + (el._photos || []).length, 0);
     // Klaargezette verklaring: inkoopverklaring.html#t=<token> (crew zet items + prijzen klaar, klant tekent)
     const signToken = mode === 'akkoord' ? ((location.hash.match(/(?:^#|&)t=([a-f0-9]{40})\b/) || [])[1] || '') : '';
     const trBase = k => (T[lang] || T.EN)[k] || T.EN[k] || k;
@@ -243,7 +232,7 @@
       document.documentElement.lang = lang.toLowerCase();
       document.title = tr(ak ? 'titleAgreed' : 'title');
       [['tYou','you'],['tName','name'],['tEmail','email'],['tPhone','phone'],['tAddress','address'],['tGear','gear'],
-       ['addBtn','add'],['tProductHead','product'],['tNote','note'],['tPhotos','photos'],['tDecl','decl'],['tDeclText','declText'],['tSig','sig'],['tClear','clear'],
+       ['addBtn','add'],['tProductHead','product'],['tDecl','decl'],['tDeclText','declText'],['tSig','sig'],['tClear','clear'],
        ['sigHint','sigHint'],['doneDecl','viewDecl'],['tBuy','buy'],['tBuyYes','buyYes'],['tBuyNo','buyNo'],['tInterest','interest'],['tConsT','consT'],['tConsP','consP'],['consLink','consLink']]
         .forEach(([id, k]) => { $(id).textContent = tr(k); });
       $('tTitle').textContent = tr(ak ? 'titleAgreed' : 'title');
@@ -282,7 +271,11 @@
     function relabelItem(el) {
       const items = [...document.querySelectorAll('.item')];
       el.querySelector('.it-product').placeholder = tr('productPh');
-      el.querySelector('.it-price').placeholder = mode === 'akkoord' ? (window.matchMedia('(max-width: 639px)').matches ? tr('priceAgreed') : '0') : (window.matchMedia('(max-width: 639px)').matches ? tr('priceOffer') : '€');
+      el.querySelector('.it-photo-lbl').textContent = tr('photos');
+      el.querySelector('.it-note').placeholder = tr('note') + ' \u2013 ' + tr('notePh');
+      el.querySelector('.it-note').classList.toggle('hidden', mode === 'akkoord' || !!signToken);
+      el.querySelector('.it-photos').classList.toggle('hidden', mode === 'akkoord' || !!signToken);
+      el.querySelector('.it-price').placeholder = mode === 'akkoord' ? (window.matchMedia('(max-width: 639px)').matches ? tr('priceAgreed') : '0') : (window.matchMedia('(max-width: 639px)').matches ? tr('priceOffer') : '');
       const rm = el.querySelector('.it-remove');
       rm.title = tr('remove');
       const single = items.length < 2 || !!signToken;
@@ -294,14 +287,26 @@
       const box = $('items');
       if (box.children.length >= 20) return;
       const el = document.createElement('div');
-      el.className = 'item flex flex-wrap sm:flex-nowrap items-center gap-2 pb-3 sm:pb-0 border-b border-gray-100 sm:border-0';
+      el.className = 'item pb-3 border-b border-gray-100';
+      el._photos = [];
       el.innerHTML = `
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
         <input class="fld it-product w-full sm:w-auto sm:flex-1 min-w-0" type="text" maxlength="150">
         <div class="relative flex-1 sm:flex-none sm:w-40 min-w-0">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">€</span>
           <input class="fld it-price" style="padding-left:26px" type="number" min="0" step="1" inputmode="numeric">
         </div>
-        <button type="button" class="it-remove shrink-0 ml-auto sm:ml-0 w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
+        <button type="button" class="it-remove shrink-0 ml-auto sm:ml-0 w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>
+        </div>
+        <textarea class="fld it-note mt-2 text-sm" rows="2" maxlength="500"></textarea>
+        <div class="it-photos flex flex-wrap items-center gap-2 mt-2">
+          <label class="it-photo-btn shrink-0 inline-flex items-center gap-1.5 h-14 px-3 rounded-lg border-2 border-dashed border-gray-300 text-xs font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800 cursor-pointer">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="it-photo-lbl"></span>
+            <input type="file" accept="image/*" multiple class="hidden">
+          </label>
+        </div>`;
+      el.querySelector('.it-photo-btn input').addEventListener('change', ev => addPhotos(el, ev.target));
       el.querySelector('.it-remove').addEventListener('click', () => { el.remove(); document.querySelectorAll('.item').forEach(relabelItem); });
       box.appendChild(el);
       document.querySelectorAll('.item').forEach(relabelItem);
@@ -327,26 +332,27 @@
       });
     }
 
-    async function addPhotos(input) {
-      const files = [...input.files].slice(0, MAX_PHOTOS - photos.length);
+    async function addPhotos(el, input) {
+      const room = Math.min(MAX_ITEM_PHOTOS - el._photos.length, MAX_PHOTOS - totalPhotos());
+      const files = [...input.files].slice(0, Math.max(0, room));
       input.value = '';
       for (const f of files) {
-        try { photos.push(await readImage(f)); } catch (e) { showErr(tr('errPhoto')); }
+        try { el._photos.push(await readImage(f)); } catch (e) { showErr(tr('errPhoto')); }
       }
-      renderPhotos();
+      renderPhotos(el);
     }
 
-    function renderPhotos() {
-      const grid = $('photoGrid');
-      grid.innerHTML = '';
-      photos.forEach((src, i) => {
+    function renderPhotos(el) {
+      const box = el.querySelector('.it-photos'), btn = el.querySelector('.it-photo-btn');
+      box.querySelectorAll('.it-thumb').forEach(t => t.remove());
+      el._photos.forEach((src, i) => {
         const d = document.createElement('div');
-        d.className = 'relative aspect-square rounded-lg overflow-hidden bg-gray-100';
-        d.innerHTML = `<img src="${src}" class="w-full h-full object-cover" alt=""><button type="button" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-sm leading-none">&times;</button>`;
-        d.querySelector('button').addEventListener('click', () => { photos.splice(i, 1); renderPhotos(); });
-        grid.appendChild(d);
+        d.className = 'it-thumb relative w-14 h-14 shrink-0 rounded-lg overflow-hidden bg-gray-100';
+        d.innerHTML = `<img src="${src}" class="w-full h-full object-cover" alt=""><button type="button" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs leading-none">&times;</button>`;
+        d.querySelector('button').addEventListener('click', () => { el._photos.splice(i, 1); renderPhotos(el); });
+        box.insertBefore(d, btn);
       });
-      $('photoBtn').classList.toggle('hidden', photos.length >= MAX_PHOTOS);
+      btn.classList.toggle('hidden', el._photos.length >= MAX_ITEM_PHOTOS || totalPhotos() >= MAX_PHOTOS);
     }
 
     // --- handtekening ---------------------------------------------------------------
@@ -416,9 +422,13 @@
       const ak = mode === 'akkoord';
       const name = $('name').value.trim();
       const email = $('email').value.trim();
-      const items = [...document.querySelectorAll('.item')].map(el => ({
-        product: el.querySelector('.it-product').value.trim(), prijs: el.querySelector('.it-price').value
-      })).filter(it => it.product);
+      const itemEls = [...document.querySelectorAll('.item')].filter(el => el.querySelector('.it-product').value.trim());
+      const items = itemEls.map(el => ({
+        product: el.querySelector('.it-product').value.trim(), prijs: el.querySelector('.it-price').value,
+        opmerking: ak ? '' : el.querySelector('.it-note').value.trim(),
+        fotos: ak ? 0 : (el._photos || []).length
+      }));
+      const photos = ak ? [] : itemEls.flatMap(el => el._photos || []);
       if (!name) return showErr(tr('errName'));
       if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) return showErr(tr('errEmail'));
       if (!items.length) return showErr(tr('errItems'));
@@ -476,8 +486,6 @@
       btn.disabled = true;
       $('items').innerHTML = `<p class="text-sm text-gray-400 py-2"><span class="spinner align-middle mr-2"></span>${esc(tr('loading'))}</p>`;
       $('addBtn').classList.add('hidden');
-      $('noteWrap').classList.add('hidden');
-      $('photoWrap').classList.add('hidden');
       try {
         const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'getInkoopConcept', token: signToken }) });
