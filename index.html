@@ -175,10 +175,10 @@
               <p class="text-sm text-gray-500 mt-1">Aanvragen via het openbare formulier. Los van consignatie; telt niet mee in saldo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <a id="inkoopFormLink" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Aanbodformulier &#8599;</a>
-              <a href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Verklaring (winkel) &#8599;</a>
-              <button onclick="openInkoopConcept()" class="px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm">+ Verklaring klaarzetten</button>
-              <button onclick="loadInkoop(true)" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm">Refresh</button>
+              <a id="inkoopFormLink" href="https://surf-center.github.io/my-balance/inkoop.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Openbaar aanbodformulier openen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Aanbodformulier</a>
+              <a href="https://surf-center.github.io/my-balance/inkoopverklaring.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 h-10 px-4 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold rounded-lg text-sm" title="Lege verklaring om in de winkel te laten tekenen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Verklaring winkel</a>
+              <button onclick="openInkoopConcept()" class="inline-flex items-center gap-2 h-10 px-4 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-sm"><span class="text-lg leading-none">+</span>Verklaring klaarzetten</button>
+              <button onclick="loadInkoop(true)" title="Vernieuwen" aria-label="Vernieuwen" class="inline-flex items-center justify-center h-10 w-10 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.1 15a7 7 0 0011.9 2.5L20 15M4 9l3-2.5A7 7 0 0118.9 9"/></svg></button>
             </div>
           </div>
           <div id="inkConcept" class="hidden mt-5 border border-gray-200 rounded-xl bg-gray-50 p-4">
@@ -186,10 +186,10 @@
               <h4 class="font-extrabold text-gray-900">Verklaring klaarzetten</h4>
               <button type="button" onclick="closeInkoopConcept()" class="w-8 h-8 rounded-full text-gray-400 hover:text-gray-800 hover:bg-gray-200 text-xl leading-none">&times;</button>
             </div>
-            <p class="text-xs text-gray-500 mb-3">Vul producten en afgesproken prijzen in. De klant krijgt een eigen link, controleert, vult gegevens aan en tekent.</p>
+            <p class="text-xs text-gray-500 mb-3">Kies een bestaande klant of typ een nieuwe naam, en vul producten met afgesproken prijzen in. Daarna laat je de klant meteen tekenen op dit scherm, of je stuurt de link.</p>
             <div id="inkConceptForm">
               <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 mb-3">
-                <input id="inkCName" type="text" maxlength="120" placeholder="Naam klant" class="p-2.5 rounded-lg border border-gray-300 text-sm">
+                <input id="inkCName" type="text" maxlength="120" list="inkCCustomers" autocomplete="off" placeholder="Klant (zoek bestaande of typ nieuwe naam)" oninput="fillConceptCustomer()" class="p-2.5 rounded-lg border border-gray-300 text-sm"><datalist id="inkCCustomers"></datalist>
                 <input id="inkCEmail" type="email" maxlength="160" placeholder="E-mail (mag klant ook invullen)" class="p-2.5 rounded-lg border border-gray-300 text-sm">
                 <select id="inkCLang" class="p-2.5 rounded-lg border border-gray-300 text-sm"><option>NL</option><option>EN</option><option>DE</option><option>FR</option></select>
               </div>
@@ -1878,11 +1878,11 @@
       return 'mailto:' + encodeURIComponent(email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }
 
-    function signLinkButtons(link, name, email, lang) {
+    function signLinkButtons(link, name, email, lang, noOpen) {
       if (!SIGN_LINK_RE.test(link || '')) return '';
       const cls = 'px-3 py-1.5 rounded-lg text-xs font-bold';
       return `<button type="button" data-copy="${escapeHtml(link)}" class="ink-copy ${cls} bg-white border border-gray-300 hover:bg-gray-100 text-gray-800">Kopieer link</button>` +
-        `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="${cls} bg-white border border-gray-300 hover:bg-gray-100 text-gray-800">Openen (tablet) &#8599;</a>` +
+        (noOpen ? '' : `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="${cls} inline-flex items-center gap-1.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800"><svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Nu laten tekenen</a>`) +
         `<a href="${escapeHtml(signMailHref(link, name, email, lang))}" class="${cls} bg-black hover:bg-gray-800 text-white">Mail link</a>`;
     }
 
@@ -1907,7 +1907,18 @@
       if (focus) row.querySelector('.ink-c-product').focus();
     }
 
+    function fillConceptCustomer() {
+      const v = document.getElementById('inkCName').value.trim().toLowerCase();
+      const c = (adminCustomers || []).find(x => String(x.name || '').trim().toLowerCase() === v);
+      if (!c) return;
+      if (c.email) document.getElementById('inkCEmail').value = c.email;
+      const L = String(c.language || '').toUpperCase().trim();
+      if (['NL', 'EN', 'DE', 'FR'].includes(L)) document.getElementById('inkCLang').value = L;
+    }
+
     function openInkoopConcept() {
+      document.getElementById('inkCCustomers').innerHTML = (adminCustomers || []).filter(c => c && c.name)
+        .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.email || '')}</option>`).join('');
       document.getElementById('inkConcept').classList.remove('hidden');
       document.getElementById('inkConceptForm').classList.remove('hidden');
       document.getElementById('inkCResult').classList.add('hidden');
@@ -1939,7 +1950,9 @@
         const out = document.getElementById('inkCResult');
         out.innerHTML = `<p class="text-sm text-gray-700 mb-2">Teken-link voor <b>${escapeHtml(name || 'klant')}</b> (${items.length} item${items.length === 1 ? '' : 's'}):</p>
           <input type="text" readonly value="${escapeHtml(res.link)}" class="w-full p-2 rounded-lg border border-gray-300 text-xs bg-white mb-2" onclick="this.select()">
-          <div class="flex flex-wrap gap-2">${signLinkButtons(res.link, name, email, lang)}
+          <a href="${escapeHtml(res.link)}" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full py-3 mb-3 bg-black hover:bg-gray-800 text-white font-bold rounded-lg">Nu laten tekenen op dit scherm</a>
+          <p class="text-xs text-gray-500 mb-2">Of stuur de link:</p>
+          <div class="flex flex-wrap gap-2">${signLinkButtons(res.link, name, email, lang, true)}
           <button type="button" onclick="openInkoopConcept()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Nog een klaarzetten</button></div>`;
         bindCopyButtons(out);
         document.getElementById('inkConceptForm').classList.add('hidden');
