@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
+  <script>try{var scT=localStorage.getItem('mb-theme');if(scT==='dark'||(!scT&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('sc-dark');}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -102,9 +103,111 @@
     #adminInkoop .ink-item input.ink-note { height: 34px; padding: 0 10px; font-size: 12px; box-sizing: border-box; }
     #adminInkoop .ink-item input.ink-price::-webkit-inner-spin-button, #adminInkoop .ink-item input.ink-price::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     #adminInkoop .ink-item input.ink-price { -moz-appearance: textfield; }
+    /* sc-theme: donkere modus + mobiel */
+    .sc-theme-btn { position: absolute; top: 14px; right: 14px; z-index: 30; width: 38px; height: 38px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: #6b7280; background: transparent; border: 1px solid #e5e7eb; transition: background .15s, color .15s; }
+    .sc-theme-btn:hover { background: #e5e7eb; color: #111827; }
+    html:not(.sc-dark) .sc-i-sun, html.sc-dark .sc-i-moon { display: none; }
+    @media (max-width: 767px) {
+      #adminEmptyState { display: none !important; }
+      input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { font-size: 16px !important; }
+    }
+    html.sc-dark { color-scheme: dark; }
+    html.sc-dark body { background-color: #0d1117; color: #e6edf3; }
+    html.sc-dark .sc-theme-btn { color: #9198a1; border-color: #30363d; }
+    html.sc-dark .sc-theme-btn:hover { background: #21262d; color: #f0f3f6; }
+    html.sc-dark #inputScreen { box-shadow: 0 0 0 1px #30363d, 0 25px 50px -12px rgba(0,0,0,.6); }
+    html.sc-dark .bg-white { background-color: #161b22 !important; }
+    html.sc-dark .bg-gray-50 { background-color: #12171e !important; }
+    html.sc-dark .bg-gray-100 { background-color: #21262d !important; }
+    html.sc-dark .bg-gray-200, html.sc-dark .bg-gray-300 { background-color: #2d333b !important; }
+    html.sc-dark .hover\:bg-gray-50:hover, html.sc-dark .hover\:bg-gray-100:hover { background-color: #262c36 !important; }
+    html.sc-dark .hover\:bg-gray-200:hover, html.sc-dark .hover\:bg-gray-300:hover { background-color: #373e47 !important; }
+    html.sc-dark :is(a,button).bg-black, html.sc-dark :is(a,button).bg-gray-800 { background-color: #e6edf3 !important; color: #0d1117 !important; }
+    html.sc-dark :is(a,button).bg-black:hover, html.sc-dark :is(a,button).bg-gray-800:hover { background-color: #c9d1d9 !important; }
+    html.sc-dark .text-gray-900, html.sc-dark .text-gray-800 { color: #f0f3f6 !important; }
+    html.sc-dark .text-gray-700 { color: #d0d7de !important; }
+    html.sc-dark .text-gray-600 { color: #b1bac4 !important; }
+    html.sc-dark .text-gray-500 { color: #9198a1 !important; }
+    html.sc-dark .text-gray-400 { color: #7d8590 !important; }
+    html.sc-dark .border-gray-100, html.sc-dark .border-gray-200, html.sc-dark .divide-gray-100 > * + * { border-color: #2a313a !important; }
+    html.sc-dark .border-gray-300 { border-color: #3d444d !important; }
+    html.sc-dark .border-gray-400, html.sc-dark .hover\:border-gray-400:hover { border-color: #5a636e !important; }
+    html.sc-dark input:not(#loginCode):not([type=checkbox]):not([type=radio]):not([type=file]), html.sc-dark select, html.sc-dark textarea { background-color: #0d1117 !important; color: #e6edf3 !important; border-color: #3d444d; }
+    html.sc-dark input:not(#loginCode)::placeholder, html.sc-dark textarea::placeholder { color: #6e7681 !important; }
+    html.sc-dark .bg-amber-50 { background-color: rgba(245,158,11,.10) !important; }
+    html.sc-dark .bg-amber-100, html.sc-dark .hover\:bg-amber-100:hover { background-color: rgba(245,158,11,.18) !important; }
+    html.sc-dark .border-amber-200 { border-color: rgba(245,158,11,.35) !important; }
+    html.sc-dark .text-amber-900 { color: #fcd34d !important; }
+    html.sc-dark .text-amber-700 { color: #fbbf24 !important; }
+    html.sc-dark .bg-red-50, html.sc-dark .bg-red-100, html.sc-dark .bg-red-200 { background-color: rgba(248,81,73,.15) !important; }
+    html.sc-dark .text-red-600, html.sc-dark .text-red-700, html.sc-dark .text-red-800 { color: #ff7b72 !important; }
+    html.sc-dark .bg-yellow-50 { background-color: rgba(210,153,34,.12) !important; }
+    html.sc-dark .border-yellow-200 { border-color: rgba(210,153,34,.35) !important; }
+    html.sc-dark .text-yellow-800 { color: #e3b341 !important; }
+    html.sc-dark .bg-cyan-50 { background-color: rgba(6,182,212,.12) !important; }
+    html.sc-dark .text-green-700 { color: #3fb950 !important; }
+    html.sc-dark .sc-cust-active { background: rgba(8,145,178,.18) !important; }
+    html.sc-dark .sc-spin { border-color: #3d444d; border-top-color: #22d3ee; }
+    html.sc-dark #adminPane.sc-open { background: #161b22; }
+    html.sc-dark .modal-backdrop { background: rgba(0,0,0,.7); }
+    html.sc-dark #signatureCanvas { background-color: #f6f8fa !important; }
+    html.sc-dark .decl-type, html.sc-dark .seg, html.sc-dark .ink-count { background: #21262d; color: #b1bac4; }
+    html.sc-dark .seg button { color: #9198a1; }
+    html.sc-dark .seg button:hover { color: #f0f3f6; }
+    html.sc-dark .decl-type.active, html.sc-dark .seg button.active, html.sc-dark .ink-tabs button.active .ink-count { background: #e6edf3; color: #0d1117; }
+    html.sc-dark .ink-tabs { border-bottom-color: #2a313a; }
+    html.sc-dark .ink-tabs button { color: #9198a1; }
+    html.sc-dark .ink-tabs button:hover, html.sc-dark .ink-tabs button.active { color: #f0f3f6; }
+    html.sc-dark .ink-tabs button.active { border-bottom-color: #f0f3f6; }
+    html.sc-dark .ink-aangeboden { background: rgba(56,139,253,.18); color: #79c0ff; }
+    html.sc-dark .ink-akkoord, html.sc-dark .tx-aankoop { background: rgba(219,109,40,.18); color: #ffa657; }
+    html.sc-dark .ink-afgewezen, html.sc-dark .tx-verzoek { background: #21262d; color: #9198a1; }
+    html.sc-dark .ink-betaald, html.sc-dark .ink-getekend, html.sc-dark .tx-gedaan { background: rgba(46,160,67,.18); color: #3fb950; }
+    html.sc-dark .ink-concept { background: rgba(210,153,34,.18); color: #e3b341; }
+    html.sc-dark .placeholder-chip { background: #161b22; border-color: #3d444d; color: #e6edf3; }
+    html.sc-dark .placeholder-chip:hover { background: rgba(6,182,212,.12); border-color: #06b6d4; color: #67e8f9; }
+    html.sc-dark .slider { background-color: #484f58; }
+    html.sc-dark .status-black { background-color: #e6edf3; }
+    html.sc-dark .sold-stack-card-bg2 { background: rgba(255,255,255,.06); }
+    html.sc-dark .sold-stack-card-bg1 { background: rgba(255,255,255,.03); }
+    html.sc-dark .sold-stack-top, html.sc-dark .sold-items-list { background: #1c2128; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5); }
+    html.sc-dark .sold-stack-top:hover { background: #21262d; }
+    html.sc-dark .ledger-plus, html.sc-dark .bank-tx-amount-pos { color: #3fb950; }
+    html.sc-dark .ledger-minus { color: #d0d7de; }
+    html.sc-dark .bank-tx-card { background: #161b22; border-color: #2a313a; box-shadow: none; }
+    html.sc-dark .bank-tx-row { border-bottom-color: #21262d; }
+    html.sc-dark .bank-tx-row:hover, html.sc-dark .bank-tx-expand { background: #1c2128; }
+    html.sc-dark .bank-tx-expand { border-top-color: #2a313a; }
+    html.sc-dark .bank-tx-amount-neg { color: #f0f3f6; }
+    html.sc-dark .sc-stack-inner { background: #1c2128 !important; box-shadow: 0 4px 12px -2px rgba(0,0,0,.5) !important; }
+    html.sc-dark .sc-stack-content { border-top-color: #2a313a !important; }
+    html.sc-dark .sc-stack-row { border-bottom-color: #21262d !important; }
+    html.sc-dark .sc-stack-sep { background: #2a313a !important; }
+    html.sc-dark [style*="color:#1f2937"], html.sc-dark [style*="color:#111827"] { color: #f0f3f6 !important; }
+    html.sc-dark [style*="color:#374151"] { color: #d0d7de !important; }
+    html.sc-dark [style*="color:#6b7280"] { color: #9198a1 !important; }
+    html.sc-dark [style*="background:#d1d5db"] { background: #484f58 !important; }
+    html.sc-dark [style*="background:#e5e7eb"] { background: #2a313a !important; }
+    html.sc-dark [style*="background:#dcfce7"] { background: rgba(46,160,67,.18) !important; }
+    html.sc-dark [style*="background:#f3f4f6"] { background: #21262d !important; }
+    html.sc-dark [style*="background:#fee2e2"] { background: rgba(248,81,73,.18) !important; }
   </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen p-4">
+<body class="flex flex-col items-center justify-center min-h-screen px-3 py-4 sm:p-4">
+  <button id="themeToggle" type="button" onclick="toggleTheme()" class="sc-theme-btn" aria-label="Donkere modus" title="Donkere modus"><svg class="sc-i-moon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sc-i-sun" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <script>
+    function applyThemeMeta() {
+      var d = document.documentElement.classList.contains('sc-dark');
+      var m = document.querySelector('meta[name="theme-color"]'); if (m) { if (!m.dataset.scOrig) m.dataset.scOrig = m.getAttribute('content') || '#ffffff'; m.setAttribute('content', d ? '#0d1117' : m.dataset.scOrig); }
+      var b = document.getElementById('themeToggle'); if (b) { var l = d ? 'Lichte modus' : 'Donkere modus'; b.setAttribute('aria-label', l); b.title = l; }
+    }
+    function toggleTheme() {
+      var d = document.documentElement.classList.toggle('sc-dark');
+      try { localStorage.setItem('mb-theme', d ? 'dark' : 'light'); } catch (e) {}
+      applyThemeMeta();
+    }
+    applyThemeMeta();
+  </script>
 
   <header class="text-center mt-8 sm:mt-12 mb-8">
     <h1 class="text-3xl font-extrabold text-gray-800">My Balance</h1>
@@ -131,10 +234,10 @@
   </div>
 
   <!-- CUSTOMER VIEW -->
-  <div id="saldoMessage" class="hidden w-full max-w-md mx-auto p-6 bg-white rounded-xl shadow-2xl transition-all">
+  <div id="saldoMessage" class="hidden w-full max-w-md mx-auto p-5 sm:p-6 bg-white rounded-2xl shadow-2xl transition-all">
     <div class="flex justify-between items-start pb-4 border-b border-gray-200 gap-4 pt-2">
-      <div class="min-w-0 pr-4 text-left">
-        <span id="customerName" class="text-2xl font-extrabold text-gray-900 truncate text-left block"></span>
+      <div class="min-w-0 pr-1 text-left">
+        <span id="customerName" class="text-xl min-[400px]:text-2xl font-extrabold text-gray-900 leading-tight break-words text-left block"></span>
       </div>
       <div class="text-right flex-shrink-0">
         <div class="flex items-center justify-end gap-2">
@@ -165,8 +268,8 @@
     </div>
     <div id="customerDeclarations" class="hidden mt-3 space-y-2"></div>
     <div id="customerActions" class="hidden mt-3 grid grid-flow-col auto-cols-fr gap-2">
-      <span id="customerSignDecl" class="hidden min-w-0"><button onclick="openDeclarationModal(true)" class="w-full inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="customerSignDeclLabel"></span></button></span>
-      <button onclick="openEmailModal()" class="min-w-0 inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="customerEmailBtnLabel"></span></button>
+      <span id="customerSignDecl" class="hidden min-w-0"><button onclick="openDeclarationModal(true)" class="w-full inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[12px] min-[400px]:text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="customerSignDeclLabel"></span></button></span>
+      <button onclick="openEmailModal()" class="min-w-0 inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[12px] min-[400px]:text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="customerEmailBtnLabel"></span></button>
     </div>
     <button id="customerNewSearchBtn" onclick="resetApp()" class="mt-8 w-full py-3 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200 transition">
       New Search
@@ -175,8 +278,8 @@
 
   <!-- ADMIN SCREEN -->
   <div id="adminScreen" class="hidden w-full max-w-[1500px] mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
-    <div class="grid grid-cols-1 md:grid-cols-[340px_1fr] min-h-[720px]">
-      <div class="border-r border-gray-200 bg-gray-50 p-6">
+    <div class="grid grid-cols-1 md:grid-cols-[340px_1fr] md:min-h-[720px]">
+      <div class="md:border-r border-gray-200 bg-gray-50 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4 gap-3">
           <div class="text-left">
             <h2 class="text-2xl font-extrabold text-gray-800">Admin</h2>
@@ -201,10 +304,10 @@
             class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left"
             oninput="filterAdminCustomers()" />
         </div>
-        <div id="adminCustomerList" class="space-y-2 max-h-[560px] overflow-y-auto"></div>
+        <div id="adminCustomerList" class="space-y-2 md:max-h-[560px] md:overflow-y-auto"></div>
       </div>
 
-      <div id="adminPane" class="p-6 min-w-0 overflow-hidden">
+      <div id="adminPane" class="p-4 sm:p-6 min-w-0 overflow-hidden">
         <button type="button" onclick="closeAdminPane()" aria-label="Sluiten" class="sc-pane-close w-10 h-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-2xl leading-none">&times;</button>
         <div id="adminEmptyState" class="h-full flex items-center justify-center text-left text-gray-400">
           <p class="mt-2 text-sm">Click a name on the left to view email and products.</p>
@@ -270,10 +373,10 @@
               <p id="adminCustomerEmail" class="text-sm text-gray-500 mt-1 text-left"></p>
               <p id="adminCustomerLoginCode" class="text-sm text-gray-500 mt-1 text-left"></p>
               <p id="adminCustomerRekeningnummer" class="hidden text-sm text-gray-500 mt-1 text-left"></p>
-              <div class="flex flex-wrap gap-3 mt-4">
-                <button onclick="openCustomerDraftModal()" class="px-4 py-2 bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition lowercase">mail</button>
-                <button onclick="openCustomerEditor(selectedCustomer)" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg transition">Edit customer</button>
-                <button onclick="refreshSelectedCustomer()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg transition">Refresh</button>
+              <div class="flex flex-wrap gap-2 sm:gap-3 mt-4">
+                <button onclick="openCustomerDraftModal()" class="px-3 sm:px-4 py-2 text-sm sm:text-base bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition lowercase">mail</button>
+                <button onclick="openCustomerEditor(selectedCustomer)" class="px-3 sm:px-4 py-2 text-sm sm:text-base bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg transition">Edit customer</button>
+                <button onclick="refreshSelectedCustomer()" class="px-3 sm:px-4 py-2 text-sm sm:text-base bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg transition">Refresh</button>
               </div>
             </div>
             <div class="text-right">
@@ -1324,7 +1427,7 @@
       const bg1 = document.createElement('div'); bg1.className = 'sold-stack-card-bg1'; wrapper.appendChild(bg1);
 
       const inner = document.createElement('div');
-      inner.style.cssText = 'position:relative;background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 10px -2px rgba(0,0,0,0.08)';
+      inner.style.cssText = 'position:relative;background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 10px -2px rgba(0,0,0,0.08)'; inner.classList.add('sc-stack-inner');
 
       const header = document.createElement('div');
       header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;' + (hasContent ? 'cursor:pointer;' : '');
@@ -1334,7 +1437,7 @@
       if (hasContent) {
         const content = document.createElement('div');
         content.className = 'hidden';
-        content.style.cssText = 'border-top:1px solid #f3f4f6;';
+        content.style.cssText = 'border-top:1px solid #f3f4f6;'; content.classList.add('sc-stack-content');
 
         if (hasSold) {
           soldItems.forEach(function(item) {
@@ -1342,7 +1445,7 @@
             const saleDate = getSaleDate(item);
             const meta = [item.barcode ? 'SKU: ' + item.barcode : '', saleDate ? formatDate(saleDate) : ''].filter(Boolean).join(' \u00B7 ');
             const row = document.createElement('div');
-            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f9fafb;';
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f9fafb;'; row.classList.add('sc-stack-row');
             row.innerHTML = '<span class="status-dot status-green" style="margin-top:0;flex-shrink:0"></span><div style="flex:1;min-width:0;text-align:left"><span style="font-size:14px;font-weight:600;color:#1f2937;display:block;text-align:left">' + escapeHtml(item.product || '') + '</span>' + (meta ? '<span class="article-number" style="text-align:left;display:block">' + escapeHtml(meta) + '</span>' : '') + '</div><span style="font-size:14px;font-weight:400;color:#6b7280;white-space:nowrap">' + (sp > 0 ? escapeHtml(formatEuro(sp)) : '') + '</span>';
             content.appendChild(row);
           });
@@ -1350,7 +1453,7 @@
 
         if (hasSold && txCount > 0) {
           const sep = document.createElement('div');
-          sep.style.cssText = 'height:1px;background:#e5e7eb;margin:4px 20px;';
+          sep.style.cssText = 'height:1px;background:#e5e7eb;margin:4px 20px;'; sep.classList.add('sc-stack-sep');
           content.appendChild(sep);
         }
 
@@ -1367,7 +1470,7 @@
             const amountColor = isCredit ? '#16a34a' : '#6b7280';
             const amountPrefix = isCredit ? '+' : isDebit ? '\u2212' : '';
             const row = document.createElement('div');
-            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f9fafb;';
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f9fafb;'; row.classList.add('sc-stack-row');
             row.innerHTML = '<span style="width:10px;height:10px;min-width:10px;border-radius:50%;background:' + dotColor + ';flex-shrink:0"></span><div style="flex:1;min-width:0;text-align:left"><span style="font-size:14px;font-weight:600;color:#1f2937;display:block;text-align:left">' + escapeHtml(txLabel(lang, tx.type)) + '</span><span class="article-number" style="text-align:left;display:block">' + (tx.datum ? escapeHtml(formatDate(tx.datum)) : '') + (tx.notitie ? (tx.datum ? ' \u00B7 ' : '') + escapeHtml(tx.notitie) : '') + '</span></div><span style="font-size:14px;font-weight:400;color:' + amountColor + ';white-space:nowrap">' + amountPrefix + escapeHtml(formatEuro(tx.bedrag)) + '</span>';
             content.appendChild(row);
           });
