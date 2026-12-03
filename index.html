@@ -1594,12 +1594,9 @@
       document.getElementById('adminCustomerEmail').textContent = `Email: ${selectedCustomer.email || ''}`;
       document.getElementById('adminCustomerLoginCode').textContent = `Login code: ${selectedCustomer.loginCode || ''}`;
       const adminRekNr = document.getElementById('adminCustomerRekeningnummer');
-      adminRekNr.classList.remove('hidden');
-      adminRekNr.classList.toggle('text-amber-700', !selectedCustomer.rekeningnummer);
-      adminRekNr.classList.toggle('font-bold', !selectedCustomer.rekeningnummer);
-      adminRekNr.textContent = selectedCustomer.rekeningnummer
-        ? `Rek. nummer: ${selectedCustomer.rekeningnummer}`
-        : 'Bankgegevens ontbreken \u2013 klant kan ze invullen via \u2018Mijn gegevens\u2019';
+      adminRekNr.classList.toggle('hidden', !selectedCustomer.rekeningnummer);
+      adminRekNr.classList.remove('text-amber-700', 'font-bold');
+      adminRekNr.textContent = selectedCustomer.rekeningnummer ? `Rek. nummer: ${selectedCustomer.rekeningnummer}` : '';
 
       const adminNet90 = selectedCustomer.saldo90 || 0;
       const adminNet80 = selectedCustomer.saldo80 || 0;
