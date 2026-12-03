@@ -81,6 +81,12 @@
     .bank-tx-amount-pos { color: #16a34a; font-weight: 400; font-size: 14px; white-space: nowrap; }
     .bank-tx-amount-neg { color: #111827; font-weight: 400; font-size: 14px; white-space: nowrap; }
     .bank-tx-amount-neutral { color: #6b7280; font-weight: 400; font-size: 14px; white-space: nowrap; }
+    #templateManagerModal input[type="text"], #templateManagerModal select { height: 44px; padding: 0 12px; font-size: 14px; line-height: 1.2; box-sizing: border-box; }
+    #adminInkoop .ink-item input.ink-price, #adminInkoop .ink-item select.ink-status { height: 36px; padding: 0 10px; font-size: 14px; line-height: 1.2; box-sizing: border-box; margin-top: 4px; }
+    #adminInkoop .ink-item select.ink-status { width: 150px; }
+    #adminInkoop .ink-item input.ink-note { height: 34px; padding: 0 10px; font-size: 12px; box-sizing: border-box; }
+    #adminInkoop .ink-item input.ink-price::-webkit-inner-spin-button, #adminInkoop .ink-item input.ink-price::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    #adminInkoop .ink-item input.ink-price { -moz-appearance: textfield; }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-4">
@@ -436,6 +442,7 @@
                 <option value="uitbetaling_verzoek">uitbetaling verzoek</option>
                 <option value="uitbetaling_gedaan">uitbetaling gedaan</option>
                 <option value="aankoop">aankoop</option>
+                <option value="inkoopverklaring">inkoopverklaring (teken-link)</option>
               </select>
             </div>
             <div>
@@ -1922,15 +1929,18 @@
     const SIGN_LINK_RE = /^https:\/\/surf-center\.github\.io\/my-balance\/inkoopverklaring\.html#t=[a-f0-9]{40}$/;
 
     const SIGN_MAIL = {
-      NL: { subject: 'Je inkoopverklaring van Surfcenter \u270D\uFE0F', body: 'Hi {{FirstName}},\n\nBedankt! Hieronder staat je inkoopverklaring klaar. Controleer de producten en prijzen en teken digitaal, dat duurt maar een minuutje:\n\n\uD83D\uDC49 {{Link}}\n\nNa het tekenen krijg je een kopie per mail. Vragen? Stuur gerust een reply op deze mail.\n\nGroet,\nSurfcenter' },
-      EN: { subject: 'Your purchase declaration from Surfcenter \u270D\uFE0F', body: 'Hi {{FirstName}},\n\nThank you! Your purchase declaration is ready. Please check the products and prices and sign digitally, it only takes a minute:\n\n\uD83D\uDC49 {{Link}}\n\nAfter signing you will receive a copy by email. Any questions? Just reply to this email.\n\nKind regards,\nSurfcenter' },
-      DE: { subject: 'Deine Ankaufserkl\u00E4rung von Surfcenter \u270D\uFE0F', body: 'Hallo {{FirstName}},\n\nvielen Dank! Deine Ankaufserkl\u00E4rung ist bereit. Bitte pr\u00FCfe die Produkte und Preise und unterschreibe digital, das dauert nur eine Minute:\n\n\uD83D\uDC49 {{Link}}\n\nNach der Unterschrift erh\u00E4ltst du eine Kopie per E-Mail. Fragen? Antworte einfach auf diese E-Mail.\n\nViele Gr\u00FC\u00DFe,\nSurfcenter' },
-      FR: { subject: 'Ta d\u00E9claration d\u2019achat Surfcenter \u270D\uFE0F', body: 'Bonjour {{FirstName}},\n\nMerci ! Ta d\u00E9claration d\u2019achat est pr\u00EAte. V\u00E9rifie les produits et les prix et signe en ligne, cela ne prend qu\u2019une minute :\n\n\uD83D\uDC49 {{Link}}\n\nApr\u00E8s la signature, tu recevras une copie par e-mail. Des questions ? R\u00E9ponds simplement \u00E0 cet e-mail.\n\nCordialement,\nSurfcenter' }
+      NL: { subject: 'Je inkoopverklaring van Surfcenter \u270d\ufe0f', body: 'Hi {{FirstName}},\n\nBedankt dat je je gear aan Surfcenter verkoopt! Zoals afgesproken kopen we je spullen in voor de prijs die we samen hebben besproken.\n\nOm de verkoop netjes af te ronden, hebben we een inkoopverklaring voor je klaargezet. Daarin staan de producten en de afgesproken prijzen. Met je handtekening bevestig je dat de spullen van jou zijn en dat je ze aan ons verkoopt. Die verklaring hebben we nodig voor onze administratie.\n\nZo werkt het:\n1. Open de link hieronder\n2. Controleer de producten en prijzen\n3. Vul je adres in en zet je handtekening (duurt ongeveer een minuut)\n\n\ud83d\udc49 {{Link}}\n\nNa het tekenen krijg je direct een kopie per mail en regelen we de betaling. Klopt er iets niet of heb je een vraag? Stuur gerust een reply op deze mail.\n\nGroet,\nSurfcenter' },
+      EN: { subject: 'Your purchase declaration from Surfcenter \u270d\ufe0f', body: 'Hi {{FirstName}},\n\nThanks for selling your gear to Surfcenter! As agreed, we are buying your items for the price we discussed.\n\nTo complete the sale properly, we have prepared a purchase declaration for you. It lists the products and the agreed prices. By signing, you confirm that the items are yours and that you are selling them to us. We need this declaration for our records.\n\nHow it works:\n1. Open the link below\n2. Check the products and prices\n3. Enter your address and sign (takes about a minute)\n\n\ud83d\udc49 {{Link}}\n\nAfter signing you will immediately receive a copy by email and we will arrange the payment. Something not right or any questions? Just reply to this email.\n\nKind regards,\nSurfcenter' },
+      DE: { subject: 'Deine Ankaufserkl\u00e4rung von Surfcenter \u270d\ufe0f', body: 'Hallo {{FirstName}},\n\ndanke, dass du dein Material an Surfcenter verkaufst! Wie vereinbart kaufen wir deine Sachen zum besprochenen Preis an.\n\nDamit der Verkauf ordentlich abgeschlossen wird, haben wir eine Ankaufserkl\u00e4rung f\u00fcr dich vorbereitet. Darin stehen die Produkte und die vereinbarten Preise. Mit deiner Unterschrift best\u00e4tigst du, dass die Sachen dir geh\u00f6ren und dass du sie an uns verkaufst. Diese Erkl\u00e4rung brauchen wir f\u00fcr unsere Unterlagen.\n\nSo funktioniert es:\n1. \u00d6ffne den Link unten\n2. Pr\u00fcfe die Produkte und Preise\n3. Gib deine Adresse ein und unterschreibe (dauert etwa eine Minute)\n\n\ud83d\udc49 {{Link}}\n\nNach der Unterschrift erh\u00e4ltst du sofort eine Kopie per E-Mail und wir k\u00fcmmern uns um die Zahlung. Stimmt etwas nicht oder hast du Fragen? Antworte einfach auf diese E-Mail.\n\nViele Gr\u00fc\u00dfe,\nSurfcenter' },
+      FR: { subject: 'Ta d\u00e9claration d\u2019achat Surfcenter \u270d\ufe0f', body: 'Bonjour {{FirstName}},\n\nMerci de vendre ton mat\u00e9riel \u00e0 Surfcenter ! Comme convenu, nous rachetons tes articles au prix dont nous avons parl\u00e9.\n\nPour finaliser la vente correctement, nous avons pr\u00e9par\u00e9 une d\u00e9claration d\u2019achat. Elle reprend les produits et les prix convenus. En signant, tu confirmes que les articles t\u2019appartiennent et que tu nous les vends. Nous avons besoin de cette d\u00e9claration pour notre administration.\n\nComment \u00e7a marche :\n1. Ouvre le lien ci-dessous\n2. V\u00e9rifie les produits et les prix\n3. Indique ton adresse et signe (environ une minute)\n\n\ud83d\udc49 {{Link}}\n\nApr\u00e8s la signature, tu re\u00e7ois tout de suite une copie par e-mail et nous nous occupons du paiement. Quelque chose ne va pas ou une question ? R\u00e9ponds simplement \u00e0 cet e-mail.\n\nCordialement,\nSurfcenter' }
     };
     function signMailHref(link, name, email, lang) {
       const L = ['NL', 'EN', 'DE', 'FR'].includes(String(lang || '').toUpperCase().trim()) ? String(lang).toUpperCase().trim() : 'NL';
       const key = L === 'NL' ? 'inkoopverklaring' : 'inkoopverklaring ' + L.toLowerCase();
-      const own = (typeof adminTemplates !== 'undefined' && adminTemplates || []).find(t => String(t.key || '').trim().toLowerCase() === key);
+      const tpls = (typeof adminTemplates !== 'undefined' && adminTemplates) || [];
+      const own = tpls.find(t => t.type === 'inkoopverklaring' && String(t.language || '').toUpperCase() === L && t.body)
+        || tpls.find(t => String(t.key || '').trim().toLowerCase() === key && t.body)
+        || (L === 'NL' ? tpls.find(t => t.type === 'inkoopverklaring' && !t.language && t.body) : null);
       const tpl = own && own.body ? own : SIGN_MAIL[L];
       const first = String(name || '').trim().split(/\s+/)[0] || '';
       const fill = str => String(str || '').split('{{FirstName}}').join(first).split('{{Name}}').join(name || '').split('{{Link}}').join(link);
@@ -2355,11 +2365,16 @@
     function renderTemplateList() {
       const container = document.getElementById('templateList');
       container.innerHTML = '';
-      if (!adminTemplates.length) {
+      const hasInk = L => adminTemplates.some(t => t.type === 'inkoopverklaring' && String(t.language || '').toUpperCase() === L)
+        || adminTemplates.some(t => String(t.key || '').trim().toLowerCase() === (L === 'NL' ? 'inkoopverklaring' : 'inkoopverklaring ' + L.toLowerCase()));
+      const virt = (typeof SIGN_MAIL !== 'undefined') ? Object.keys(SIGN_MAIL).filter(L => !hasInk(L)).map(L => ({
+        key: 'Inkoopverklaring ' + L, type: 'inkoopverklaring', language: L, subject: SIGN_MAIL[L].subject, body: SIGN_MAIL[L].body, _default: true })) : [];
+      const all = adminTemplates.concat(virt);
+      if (!all.length) {
         container.innerHTML = `<div class="text-sm text-gray-400 text-left">No templates found.</div>`;
         return;
       }
-      adminTemplates.forEach(template => {
+      all.forEach(template => {
         const flag = languageFlag(template.language);
         const btn = document.createElement('button');
         btn.className = 'w-full text-left bg-white hover:bg-cyan-50 border border-gray-200 rounded-xl p-3 transition';
@@ -2367,9 +2382,10 @@
           <div class="font-bold text-gray-800 text-left flex items-center gap-2">
             ${flag ? `<span class="text-base leading-none">${flag}</span>` : ''}
             ${escapeHtml(template.key)}
+            ${template._default ? '<span class="ml-auto text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 rounded-full px-2 py-0.5">standaard</span>' : ''}
           </div>
           <div class="text-sm text-gray-500 mt-1 text-left">${escapeHtml(template.type)} &middot; ${escapeHtml(template.subject)}</div>`;
-        btn.addEventListener('click', () => loadTemplateIntoForm(template));
+        btn.addEventListener('click', () => { loadTemplateIntoForm(template); if (template._default) editingTemplateKey = null; });
         container.appendChild(btn);
       });
     }
