@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="nl" data-mode="aanbod">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verkoop aan Surfcenter</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+    .fld { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #d1d5db; background: #fff; font-size: 15px; }
+    .fld:focus { outline: none; box-shadow: 0 0 0 2px #06b6d4; border-color: #06b6d4; }
+    .lbl { display: block; font-size: 13px; font-weight: 700; color: #4b5563; margin-bottom: 6px; }
+    .lang-btn { padding: 3px 7px; border-radius: 8px; font-size: 20px; line-height: 1.2; opacity: .45; transition: opacity .15s; }
+    .lang-btn:hover { opacity: .8; }
+    .lang-btn.active { background: rgba(255,255,255,.14); opacity: 1; }
+    .spinner { border: 3px solid rgba(255,255,255,0.25); border-left-color: #fff; border-radius: 50%; width: 18px; height: 18px; animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4">
+
+  <div class="w-full max-w-xl mx-auto mt-4 bg-black rounded-2xl shadow-2xl overflow-hidden">
+    <div class="flex justify-end gap-1 px-4 pt-4" id="langBar"></div>
+    <div class="flex flex-col items-center px-8 pt-4 pb-8 text-center">
+      <img src="https://i.postimg.cc/8zK9B9HC/logo.png" alt="Surfcenter" class="w-full max-w-[180px] object-contain mb-4">
+      <h1 id="tTitle" class="text-2xl font-extrabold text-white"></h1>
+      <p id="tIntro" class="text-white/60 text-sm mt-2 max-w-md"></p>
+    </div>
+  </div>
+
+  <form id="form" class="w-full max-w-xl mx-auto mt-4 bg-white rounded-2xl shadow-2xl p-5 sm:p-6 text-left" novalidate onsubmit="submitForm(event)">
+    <h2 id="tYou" class="text-lg font-extrabold text-gray-900 mb-3"></h2>
+    <div class="space-y-3">
+      <div>
+        <label class="lbl" for="name" id="tName"></label>
+        <input id="name" class="fld" type="text" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="lbl" for="email" id="tEmail"></label>
+          <input id="email" class="fld" type="email" autocomplete="email" maxlength="160" required>
+        </div>
+        <div>
+          <label class="lbl" for="phone" id="tPhone"></label>
+          <input id="phone" class="fld" type="tel" autocomplete="tel" maxlength="40">
+        </div>
+      </div>
+      <div id="addressWrap" class="hidden">
+        <label class="lbl" for="address" id="tAddress"></label>
+        <input id="address" class="fld" type="text" autocomplete="address-level2" maxlength="200">
+      </div>
+    </div>
+
+    <h2 id="tGear" class="text-lg font-extrabold text-gray-900 mt-7 mb-3"></h2>
+    <div class="flex items-center gap-2 mb-1.5">
+      <span id="tProductHead" class="lbl mb-0 flex-1"></span>
+      <span id="tPriceHead" class="lbl mb-0 w-28 shrink-0"></span>
+      <span class="w-9 shrink-0"></span>
+    </div>
+    <div id="items" class="space-y-2"></div>
+    <button type="button" id="addBtn" onclick="addItem(true)" class="mt-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800"></button>
+
+    <div id="noteWrap" class="mt-6">
+      <label class="lbl" for="opmerking" id="tNote"></label>
+      <textarea id="opmerking" class="fld" rows="3" maxlength="1500"></textarea>
+    </div>
+
+    <div id="photoWrap" class="mt-5">
+      <div id="photoGrid" class="grid grid-cols-4 gap-2"></div>
+      <label id="photoBtn" class="mt-2 flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-sm font-bold text-gray-600 hover:border-gray-400 hover:text-gray-800 cursor-pointer">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="tPhotos"></span>
+        <input id="photoInput" type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this)">
+      </label>
+    </div>
+
+    <!-- alleen bij 'prijs al afgesproken' -->
+    <div id="declWrap" class="hidden mt-7">
+      <h2 id="tDecl" class="text-lg font-extrabold text-gray-900 mb-2"></h2>
+      <p id="tDeclText" class="text-xs text-gray-500 leading-relaxed mb-3"></p>
+      <div class="flex items-center justify-between mb-2">
+        <span id="tSig" class="lbl mb-0"></span>
+        <button type="button" id="tClear" onclick="clearSignature()" class="text-xs font-bold text-gray-500 hover:text-gray-800"></button>
+      </div>
+      <div class="relative select-none" style="-webkit-user-select:none">
+        <canvas id="sig" class="w-full h-44 sm:h-52 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50" style="touch-action:none;cursor:crosshair"></canvas>
+        <span id="sigHint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-gray-300 text-sm font-semibold"></span>
+      </div>
+    </div>
+
+    <div class="hp" aria-hidden="true"><label>Website <input id="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+    <p id="err" class="hidden text-sm text-red-700 mt-4"></p>
+    <button id="sendBtn" type="submit" class="mt-5 w-full py-3.5 bg-black hover:bg-gray-800 text-white font-bold rounded-lg transition disabled:opacity-50"></button>
+  </form>
+
+  <div id="done" class="hidden w-full max-w-xl mx-auto mt-4 bg-white rounded-2xl shadow-2xl p-8 text-center">
+    <div class="mx-auto w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
+      <svg width="24" height="24" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 id="doneTitle" class="text-xl font-extrabold text-gray-900"></h2>
+    <p id="doneText" class="text-sm text-gray-500 mt-2"></p>
+    <a id="doneDecl" href="#" target="_blank" rel="noopener noreferrer" class="hidden mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-black hover:bg-gray-800 text-white text-sm font-bold"></a>
+    <div><button onclick="location.reload()" id="tAgain" class="mt-4 px-5 py-2.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700"></button></div>
+  </div>
+
+  <p class="text-xs text-gray-400 mt-6 mb-2"><a href="https://surf-center.com" class="hover:underline">surf-center.com</a></p>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzapDYRgiPlyNnLL1vQiahNZYLrWaV3FixBGOeNmLd8ggxFjmVtVtOdsMjd79Pq-5YQ_g/exec';
+    const MAX_PHOTOS = 8;
+    const FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', DE: '\uD83C\uDDE9\uD83C\uDDEA', FR: '\uD83C\uDDEB\uD83C\uDDF7' };
+
+    const T = {
+      NL: { title: 'Verkoop je gear aan Surfcenter', intro: 'Vertel ons wat je wilt verkopen. We bekijken je aanbod en doen je zo snel mogelijk een voorstel.',
+            introAgreed: 'Vul je gegevens in en teken de inkoopverklaring.', introToken: 'Controleer de producten en prijzen, vul je gegevens aan en teken.', signedTitle: 'Deze verklaring is al getekend', signedText: 'Bekijk hieronder je getekende inkoopverklaring.', errLink: 'Deze link is ongeldig of verlopen. Vraag ons om een nieuwe link.', loading: 'Laden…',
+            titleAgreed: 'Inkoopverklaring', againAgreed: 'Nieuwe verklaring',
+            you: 'Jouw gegevens', name: 'Naam', email: 'E-mail', phone: 'Telefoon', address: 'Plaats',
+            gear: 'Wat wil je verkopen?', gearToken: 'Producten', product: 'Product', productPh: 'bijv. Duotone Super Hero 5.0 2024', priceOffer: 'Vraagprijs', priceAgreed: 'Prijs',
+            add: '+ Nog een product', remove: 'Verwijder', note: 'Staat & opmerkingen', photos: 'Foto’s toevoegen',
+            decl: 'Inkoopverklaring', declText: 'Ik verklaar eigenaar te zijn van deze goederen, dat ze niet gestolen of onrechtmatig verkregen zijn en vrij zijn van rechten van derden, en dat ik ze verkoop en overdraag aan Surfcenter voor de vermelde prijs. De opgegeven gegevens zijn juist en volledig.',
+            sig: 'Handtekening', clear: 'Wissen', sigHint: 'Teken hier met vinger of muis',
+            send: 'Aanbod versturen', sendAgreed: 'Tekenen & versturen', sending: 'Versturen…',
+            doneTitle: 'Bedankt voor je aanbod!', doneText: 'We hebben je aanvraag ontvangen en nemen zo snel mogelijk contact met je op.',
+            doneTitleAgreed: 'Bedankt, je verkoop is vastgelegd!', doneTextAgreed: 'Je inkoopverklaring is getekend. Bewaar hem gerust voor je eigen administratie.',
+            viewDecl: 'Bekijk inkoopverklaring', again: 'Nog iets aanbieden',
+            errName: 'Vul je naam in.', errEmail: 'Vul een geldig e-mailadres in.', errItems: 'Vul minimaal één product in.',
+            errPrice: 'Vul bij elk product de afgesproken prijs in.', errSig: 'Zet eerst je handtekening.',
+            errRate: 'Je hebt al een paar aanvragen verstuurd. Probeer het later opnieuw of mail ons.', errSend: 'Versturen mislukt. Probeer het opnieuw.',
+            errPhoto: 'Deze foto kon niet worden gelezen.' },
+      EN: { title: 'Sell your gear to Surfcenter', intro: 'Tell us what you would like to sell. We will review your offer and get back to you with a proposal as soon as possible.',
+            introAgreed: 'Fill in your details and sign the purchase declaration.', introToken: 'Check the products and prices, complete your details and sign.', signedTitle: 'This declaration has already been signed', signedText: 'You can view your signed purchase declaration below.', errLink: 'This link is invalid or has expired. Ask us for a new link.', loading: 'Loading…',
+            titleAgreed: 'Purchase declaration', againAgreed: 'New declaration',
+            you: 'Your details', name: 'Name', email: 'Email', phone: 'Phone', address: 'Place',
+            gear: 'What would you like to sell?', gearToken: 'Products', product: 'Product', productPh: 'e.g. Duotone Super Hero 5.0 2024', priceOffer: 'Asking price', priceAgreed: 'Price',
+            add: '+ Add another product', remove: 'Remove', note: 'Condition & comments', photos: 'Add photos',
+            decl: 'Purchase declaration', declText: 'I declare that I am the owner of these goods, that they have not been stolen or unlawfully obtained and are free of third-party rights, and that I sell and transfer them to Surfcenter for the stated price. The information provided is correct and complete.',
+            sig: 'Signature', clear: 'Clear', sigHint: 'Sign here with your finger or mouse',
+            send: 'Send offer', sendAgreed: 'Sign & send', sending: 'Sending…',
+            doneTitle: 'Thanks for your offer!', doneText: 'We have received your request and will get back to you as soon as possible.',
+            doneTitleAgreed: 'Thanks, your sale has been recorded!', doneTextAgreed: 'Your purchase declaration has been signed. Feel free to keep it for your records.',
+            viewDecl: 'View purchase declaration', again: 'Offer something else',
+            errName: 'Please enter your name.', errEmail: 'Please enter a valid email address.', errItems: 'Please enter at least one product.',
+            errPrice: 'Please enter the agreed price for each product.', errSig: 'Please sign first.',
+            errRate: 'You have already sent a few requests. Please try again later or email us.', errSend: 'Sending failed. Please try again.',
+            errPhoto: 'This photo could not be read.' },
+      DE: { title: 'Verkaufe dein Material an Surfcenter', intro: 'Sag uns, was du verkaufen möchtest. Wir prüfen dein Angebot und melden uns so schnell wie möglich mit einem Vorschlag.',
+            introAgreed: 'Fülle deine Daten aus und unterschreibe die Ankaufserklärung.', introToken: 'Prüfe die Produkte und Preise, ergänze deine Daten und unterschreibe.', signedTitle: 'Diese Erklärung wurde bereits unterschrieben', signedText: 'Unten kannst du deine unterschriebene Ankaufserklärung ansehen.', errLink: 'Dieser Link ist ungültig oder abgelaufen. Bitte frag uns nach einem neuen Link.', loading: 'Wird geladen…',
+            titleAgreed: 'Ankaufserklärung', againAgreed: 'Neue Erklärung',
+            you: 'Deine Daten', name: 'Name', email: 'E-Mail', phone: 'Telefon', address: 'Ort',
+            gear: 'Was möchtest du verkaufen?', gearToken: 'Produkte', product: 'Produkt', productPh: 'z. B. Duotone Super Hero 5.0 2024', priceOffer: 'Preisvorstellung', priceAgreed: 'Preis',
+            add: '+ Weiteres Produkt', remove: 'Entfernen', note: 'Zustand & Anmerkungen', photos: 'Fotos hinzufügen',
+            decl: 'Ankaufserklärung', declText: 'Ich erkläre, Eigentümer dieser Waren zu sein, dass sie nicht gestohlen oder unrechtmäßig erworben wurden und frei von Rechten Dritter sind, und dass ich sie zum angegebenen Preis an Surfcenter verkaufe und übertrage. Die Angaben sind richtig und vollständig.',
+            sig: 'Unterschrift', clear: 'Löschen', sigHint: 'Hier mit Finger oder Maus unterschreiben',
+            send: 'Angebot senden', sendAgreed: 'Unterschreiben & senden', sending: 'Wird gesendet…',
+            doneTitle: 'Danke für dein Angebot!', doneText: 'Wir haben deine Anfrage erhalten und melden uns so schnell wie möglich.',
+            doneTitleAgreed: 'Danke, dein Verkauf ist erfasst!', doneTextAgreed: 'Deine Ankaufserklärung ist unterschrieben. Bewahre sie gerne für deine Unterlagen auf.',
+            viewDecl: 'Ankaufserklärung ansehen', again: 'Noch etwas anbieten',
+            errName: 'Bitte gib deinen Namen ein.', errEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.', errItems: 'Bitte gib mindestens ein Produkt ein.',
+            errPrice: 'Bitte gib für jedes Produkt den vereinbarten Preis ein.', errSig: 'Bitte zuerst unterschreiben.',
+            errRate: 'Du hast bereits einige Anfragen gesendet. Bitte versuche es später erneut oder schreib uns eine E-Mail.', errSend: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
+            errPhoto: 'Dieses Foto konnte nicht gelesen werden.' },
+      FR: { title: 'Vends ton matériel à Surfcenter', intro: 'Dis-nous ce que tu veux vendre. Nous examinons ton offre et te faisons une proposition dès que possible.',
+            introAgreed: 'Remplis tes coordonnées et signe la déclaration d’achat.', introToken: 'Vérifie les produits et les prix, complète tes coordonnées et signe.', signedTitle: 'Cette déclaration a déjà été signée', signedText: 'Tu peux consulter ta déclaration d’achat signée ci-dessous.', errLink: 'Ce lien est invalide ou a expiré. Demande-nous un nouveau lien.', loading: 'Chargement…',
+            titleAgreed: 'Déclaration d’achat', againAgreed: 'Nouvelle déclaration',
+            you: 'Tes coordonnées', name: 'Nom', email: 'E-mail', phone: 'Téléphone', address: 'Lieu',
+            gear: 'Que veux-tu vendre ?', gearToken: 'Produits', product: 'Produit', productPh: 'ex. Duotone Super Hero 5.0 2024', priceOffer: 'Prix souhaité', priceAgreed: 'Prix',
+            add: '+ Ajouter un produit', remove: 'Supprimer', note: 'État & remarques', photos: 'Ajouter des photos',
+            decl: 'Déclaration d’achat', declText: 'Je déclare être le propriétaire de ces biens, qu’ils n’ont pas été volés ni obtenus illégalement et qu’ils sont libres de tout droit de tiers, et que je les vends et les cède à Surfcenter au prix indiqué. Les informations fournies sont exactes et complètes.',
+            sig: 'Signature', clear: 'Effacer', sigHint: 'Signe ici avec le doigt ou la souris',
+            send: 'Envoyer l’offre', sendAgreed: 'Signer & envoyer', sending: 'Envoi…',
+            doneTitle: 'Merci pour ton offre !', doneText: 'Nous avons bien reçu ta demande et te recontactons dès que possible.',
+            doneTitleAgreed: 'Merci, ta vente est enregistrée !', doneTextAgreed: 'Ta déclaration d’achat est signée. Garde-la pour tes archives.',
+            viewDecl: 'Voir la déclaration d’achat', again: 'Proposer autre chose',
+            errName: 'Indique ton nom.', errEmail: 'Indique une adresse e-mail valide.', errItems: 'Indique au moins un produit.',
+            errPrice: 'Indique le prix convenu pour chaque produit.', errSig: 'Signe d’abord.',
+            errRate: 'Tu as déjà envoyé plusieurs demandes. Réessaie plus tard ou écris-nous.', errSend: 'Échec de l’envoi. Réessaie.',
+            errPhoto: 'Cette photo n’a pas pu être lue.' }
+    };
+
+    function detectLang() {
+      const q = (new URLSearchParams(location.search).get('lang') || '').toUpperCase();
+      if (T[q]) return q;
+      const n = (navigator.language || 'en').slice(0, 2).toUpperCase();
+      return T[n] ? n : 'EN';
+    }
+    let lang = detectLang();
+    const mode = document.documentElement.dataset.mode === 'akkoord' ? 'akkoord' : 'aanbod';   // aanbod = inkoop.html, akkoord = inkoopverklaring.html
+    const photos = [];   // dataURL's (verkleind, JPEG)
+    // Klaargezette verklaring: inkoopverklaring.html#t=<token> (crew zet items + prijzen klaar, klant tekent)
+    const signToken = mode === 'akkoord' ? ((location.hash.match(/(?:^#|&)t=([a-f0-9]{40})\b/) || [])[1] || '') : '';
+    const tr = k => (T[lang] || T.EN)[k] || T.EN[k] || k;
+    const $ = id => document.getElementById(id);
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function applyTexts() {
+      const ak = mode === 'akkoord';
+      document.documentElement.lang = lang.toLowerCase();
+      document.title = tr(ak ? 'titleAgreed' : 'title');
+      [['tYou','you'],['tName','name'],['tEmail','email'],['tPhone','phone'],['tAddress','address'],['tGear','gear'],
+       ['addBtn','add'],['tProductHead','product'],['tNote','note'],['tPhotos','photos'],['tDecl','decl'],['tDeclText','declText'],['tSig','sig'],['tClear','clear'],
+       ['sigHint','sigHint'],['doneDecl','viewDecl']]
+        .forEach(([id, k]) => { $(id).textContent = tr(k); });
+      $('tTitle').textContent = tr(ak ? 'titleAgreed' : 'title');
+      $('tAgain').textContent = tr(ak ? 'againAgreed' : 'again');
+      $('tGear').textContent = tr(signToken ? 'gearToken' : 'gear');
+      $('tIntro').textContent = tr(signToken ? 'introToken' : ak ? 'introAgreed' : 'intro');
+      $('tPriceHead').textContent = tr(ak ? 'priceAgreed' : 'priceOffer');
+      $('sendBtn').textContent = tr(ak ? 'sendAgreed' : 'send');
+      document.querySelectorAll('.item').forEach(relabelItem);
+      $('langBar').innerHTML = Object.keys(T).map(l =>
+        `<button type="button" class="lang-btn${l === lang ? ' active' : ''}" onclick="setLang('${l}')" title="${l}" aria-label="${l}">${FLAGS[l]}</button>`).join('');
+    }
+    function setLang(l) { lang = l; applyTexts(); }
+
+    function setMode() {
+      const ak = mode === 'akkoord';
+      $('declWrap').classList.toggle('hidden', !ak);
+      $('addressWrap').classList.toggle('hidden', !ak);
+      $('err').classList.add('hidden');
+      applyTexts();
+      if (ak) initSignaturePad();
+    }
+
+    function relabelItem(el) {
+      const items = [...document.querySelectorAll('.item')];
+      el.querySelector('.it-product').placeholder = tr('productPh');
+      el.querySelector('.it-price').placeholder = '0';
+      const rm = el.querySelector('.it-remove');
+      rm.title = tr('remove');
+      rm.classList.toggle('invisible', items.length < 2 || !!signToken);
+    }
+
+    function addItem(focus) {
+      const box = $('items');
+      if (box.children.length >= 20) return;
+      const el = document.createElement('div');
+      el.className = 'item flex items-center gap-2';
+      el.innerHTML = `
+        <input class="fld it-product flex-1 min-w-0" type="text" maxlength="150">
+        <div class="relative w-28 shrink-0">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">€</span>
+          <input class="fld it-price" style="padding-left:26px" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+        <button type="button" class="it-remove shrink-0 w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 text-xl leading-none">&times;</button>`;
+      el.querySelector('.it-remove').addEventListener('click', () => { el.remove(); document.querySelectorAll('.item').forEach(relabelItem); });
+      box.appendChild(el);
+      document.querySelectorAll('.item').forEach(relabelItem);
+      if (focus) el.querySelector('.it-product').focus();
+    }
+
+    // --- foto's: verkleinen tot max 1600 px (JPEG) ---------------------------------
+    function readImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const max = 1600, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+        img.src = url;
+      });
+    }
+
+    async function addPhotos(input) {
+      const files = [...input.files].slice(0, MAX_PHOTOS - photos.length);
+      input.value = '';
+      for (const f of files) {
+        try { photos.push(await readImage(f)); } catch (e) { showErr(tr('errPhoto')); }
+      }
+      renderPhotos();
+    }
+
+    function renderPhotos() {
+      const grid = $('photoGrid');
+      grid.innerHTML = '';
+      photos.forEach((src, i) => {
+        const d = document.createElement('div');
+        d.className = 'relative aspect-square rounded-lg overflow-hidden bg-gray-100';
+        d.innerHTML = `<img src="${src}" class="w-full h-full object-cover" alt=""><button type="button" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-sm leading-none">&times;</button>`;
+        d.querySelector('button').addEventListener('click', () => { photos.splice(i, 1); renderPhotos(); });
+        grid.appendChild(d);
+      });
+      $('photoBtn').classList.toggle('hidden', photos.length >= MAX_PHOTOS);
+    }
+
+    // --- handtekening ---------------------------------------------------------------
+    let sigCtx = null, sigInk = false;
+    function initSignaturePad() {
+      const canvas = $('sig');
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+      sigCtx = canvas.getContext('2d');
+      sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sigCtx.lineWidth = 2.4; sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round'; sigCtx.strokeStyle = '#111827';
+      clearSignature();
+      if (canvas._bound) return;
+      canvas._bound = true;
+      let drawing = false, last = null;
+      const pos = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+        drawing = true; last = pos(e);
+        sigCtx.beginPath(); sigCtx.arc(last.x, last.y, 1.1, 0, Math.PI * 2); sigCtx.fillStyle = '#111827'; sigCtx.fill();
+        sigInk = true; $('sigHint').classList.add('hidden');
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drawing) return;
+        e.preventDefault();
+        (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => {
+          const p = pos(ev);
+          sigCtx.beginPath(); sigCtx.moveTo(last.x, last.y);
+          sigCtx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2); sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+          last = p;
+        });
+      });
+      const stop = () => { drawing = false; last = null; };
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, stop));
+    }
+    function clearSignature() {
+      const c = $('sig');
+      if (sigCtx) sigCtx.clearRect(0, 0, c.width, c.height);
+      sigInk = false; $('sigHint').classList.remove('hidden');
+    }
+    function signaturePng() {
+      const src = $('sig'); const { width: w, height: h } = src;
+      const data = src.getContext('2d').getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return '';
+      const pad = 16;
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+      const out = document.createElement('canvas');
+      out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+      const c = out.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height);
+      c.drawImage(src, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png');
+    }
+    window.addEventListener('resize', () => { if (mode === 'akkoord' && !sigInk) initSignaturePad(); });
+
+    // --- versturen ------------------------------------------------------------------
+    function showErr(msg) { const e = $('err'); e.textContent = msg; e.classList.remove('hidden'); }
+
+    async function submitForm(ev) {
+      ev.preventDefault();
+      $('err').classList.add('hidden');
+      const ak = mode === 'akkoord';
+      const name = $('name').value.trim();
+      const email = $('email').value.trim();
+      const items = [...document.querySelectorAll('.item')].map(el => ({
+        product: el.querySelector('.it-product').value.trim(), prijs: el.querySelector('.it-price').value
+      })).filter(it => it.product);
+      if (!name) return showErr(tr('errName'));
+      if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) return showErr(tr('errEmail'));
+      if (!items.length) return showErr(tr('errItems'));
+      if (ak && items.some(it => !(parseFloat(it.prijs) > 0))) return showErr(tr('errPrice'));
+      if (ak && !sigInk) return showErr(tr('errSig'));
+      const btn = $('sendBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner align-middle mr-2"></span>${esc(tr('sending'))}`;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submitInkoop', mode, token: signToken, lang, name, email,
+            phone: $('phone').value.trim(), address: ak ? $('address').value.trim() : '',
+            opmerking: $('opmerking').value.trim(), website: $('website').value,
+            items, photos, signaturePng: ak ? signaturePng() : '' })
+        });
+        const data = JSON.parse(await res.text());
+        if (!data || !data.success) {
+          if (data && data.error === 'signed') { location.reload(); return; }
+          const map = { name: 'errName', email: 'errEmail', items: 'errItems', rate: 'errRate', price: 'errPrice', signature: 'errSig', notfound: 'errLink' };
+          throw new Error(tr(map[data && data.error] || 'errSend'));
+        }
+        $('doneTitle').textContent = tr(ak ? 'doneTitleAgreed' : 'doneTitle');
+        $('doneText').textContent = tr(ak ? 'doneTextAgreed' : 'doneText');
+        const link = $('doneDecl');
+        if (signToken) $('tAgain').classList.add('hidden');
+        if (ak && /^https:\/\/[a-z0-9.-]+\/v\/[a-f0-9]{40}$/.test(data.url || '')) { link.href = data.url; link.classList.remove('hidden'); }
+        $('form').classList.add('hidden');
+        $('done').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        showErr(e && e.message && !/JSON|fetch/i.test(e.message) ? e.message : tr('errSend'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = tr(ak ? 'sendAgreed' : 'send');
+      }
+    }
+
+    function showDone(title, text, url) {
+      $('doneTitle').textContent = title; $('doneText').textContent = text;
+      const link = $('doneDecl');
+      if (/^https:\/\/[a-z0-9.-]+\/v\/[a-f0-9]{40}$/.test(url || '')) { link.href = url; link.classList.remove('hidden'); }
+      $('tAgain').classList.add('hidden');
+      $('form').classList.add('hidden');
+      $('done').classList.remove('hidden');
+    }
+
+    async function loadConcept() {
+      const btn = $('sendBtn');
+      btn.disabled = true;
+      $('items').innerHTML = `<p class="text-sm text-gray-400 py-2"><span class="spinner align-middle mr-2"></span>${esc(tr('loading'))}</p>`;
+      $('addBtn').classList.add('hidden');
+      $('noteWrap').classList.add('hidden');
+      $('photoWrap').classList.add('hidden');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getInkoopConcept', token: signToken }) });
+        const d = JSON.parse(await res.text());
+        if (!d || !d.success) throw new Error('notfound');
+        if (d.signed) { showDone(tr('signedTitle'), tr('signedText'), d.url); return; }
+        if (T[d.lang] && !new URLSearchParams(location.search).get('lang')) lang = d.lang;
+        $('name').value = d.name || ''; $('email').value = d.email || ''; $('phone').value = d.phone || '';
+        $('items').innerHTML = '';
+        (d.items || []).forEach(it => {
+          addItem(false);
+          const el = $('items').lastElementChild;
+          const p = el.querySelector('.it-product'), pr = el.querySelector('.it-price');
+          p.value = it.product; pr.value = it.prijs;
+          [p, pr].forEach(x => { x.readOnly = true; x.tabIndex = -1; x.classList.add('bg-gray-50', 'text-gray-700'); });
+        });
+        applyTexts();
+        btn.disabled = false;
+      } catch (e) {
+        $('items').innerHTML = '';
+        showErr(tr('errLink'));
+      }
+    }
+
+    if (signToken) loadConcept(); else addItem(false);
+    setMode();
+  </script>
+</body>
+</html>
