@@ -19,6 +19,13 @@
     .front-card { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.586 / 1; }
     .ink-c-price::-webkit-outer-spin-button, .ink-c-price::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .ink-c-price { -moz-appearance: textfield; appearance: textfield; }
+    #adminCustomerList { scrollbar-width: none; -ms-overflow-style: none; }
+    #adminCustomerList::-webkit-scrollbar { display: none; }
+    .sc-pane-close { display: none; }
+    @media (max-width: 767px) {
+      #adminPane.sc-open { position: fixed; inset: 0; z-index: 40; background: #fff; overflow-y: auto; padding-top: 56px; }
+      #adminPane.sc-open .sc-pane-close { display: flex; position: fixed; top: 10px; right: 12px; z-index: 41; }
+    }
     .status-dot { width: 10px; height: 10px; min-width: 10px; border-radius: 9999px; display: inline-block; margin-top: 4px; }
     .status-green { background-color: #22c55e; }
     .status-black { background-color: #111827; }
@@ -143,7 +150,10 @@
       <div class="mt-4" id="customerTransactionContainer"></div>
     </div>
 
-    <button id="customerBuyBtn" type="button" onclick="openBuyMail()" class="hidden mt-6 w-full flex items-center justify-between gap-3 py-3 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition text-left"><span class="flex items-center gap-2"><svg class="shrink-0" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span id="customerBuyLabel"></span></span><span id="customerBuyHint" class="text-xs font-semibold text-white/80"></span></button>
+    <div id="customerMainActions" class="hidden mt-6 grid grid-flow-col auto-cols-fr gap-2">
+      <a id="customerAddBtn" href="https://surf-center.github.io/my-balance/inkoop.html?type=consignatie" target="_blank" rel="noopener" class="min-w-0 inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-3 rounded-lg font-bold text-[13px] sm:text-sm transition bg-black hover:bg-gray-800 text-white"><svg class="shrink-0" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="customerAddLabel"></span></a>
+      <button id="customerBuyBtn" type="button" onclick="openBuyMail()" class="min-w-0 inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-3 rounded-lg font-bold text-[13px] sm:text-sm transition bg-cyan-600 hover:bg-cyan-500 text-white"><svg class="shrink-0" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span id="customerBuyLabel"></span></button>
+    </div>
     <div id="customerDeclarations" class="hidden mt-3 space-y-2"></div>
     <div id="customerActions" class="hidden mt-3 grid grid-flow-col auto-cols-fr gap-2">
       <span id="customerSignDecl" class="hidden min-w-0"><button onclick="openDeclarationModal(true)" class="w-full inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-[13px] sm:text-sm font-bold text-gray-700 transition"><svg class="shrink-0" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="customerSignDeclLabel"></span></button></span>
@@ -185,7 +195,8 @@
         <div id="adminCustomerList" class="space-y-2 max-h-[560px] overflow-y-auto"></div>
       </div>
 
-      <div class="p-6 min-w-0 overflow-hidden">
+      <div id="adminPane" class="p-6 min-w-0 overflow-hidden">
+        <button type="button" onclick="closeAdminPane()" aria-label="Sluiten" class="sc-pane-close w-10 h-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-2xl leading-none">&times;</button>
         <div id="adminEmptyState" class="h-full flex items-center justify-center text-left text-gray-400">
           <p class="mt-2 text-sm">Click a name on the left to view email and products.</p>
         </div>
@@ -272,13 +283,13 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Add</p>
             <div class="grid grid-cols-3 gap-2">
               <button onclick="openProductEditor(null, selectedCustomer)" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-cyan-600 hover:bg-cyan-500 text-white">
-                <span class="text-sm font-bold">+ Product</span><span class="text-[11px] opacity-75">consignatie</span>
+                <span class="text-[13px] sm:text-sm font-bold whitespace-nowrap">+ Product</span><span class="text-[11px] opacity-75">consignatie</span>
               </button>
               <button onclick="openTransactionModal('aankoop')" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-gray-100 hover:bg-gray-200 text-gray-800">
-                <span class="text-sm font-bold">+ Purchase</span><span class="text-[11px] text-gray-500">klant koopt</span>
+                <span class="text-[13px] sm:text-sm font-bold whitespace-nowrap">+ Purchase</span><span class="text-[11px] text-gray-500">klant koopt</span>
               </button>
               <button onclick="openAddPaymentModal()" class="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl text-left transition bg-gray-100 hover:bg-gray-200 text-gray-800">
-                <span class="text-sm font-bold">+ Payment</span><span class="text-[11px] text-gray-500">uitbetaling</span>
+                <span class="text-[13px] sm:text-sm font-bold whitespace-nowrap">+ Payment</span><span class="text-[11px] text-gray-500">uitbetaling</span>
               </button>
             </div>
             <div class="mt-5 flex items-center justify-between gap-3">
@@ -547,8 +558,8 @@
   </div>
 
   <!-- PRODUCT EDITOR MODAL -->
-  <div id="productEditorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
-    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl p-6 max-h-[92vh] overflow-y-auto text-left">
+  <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto">
+    <div class="w-full max-w-4xl mx-auto px-4 py-8 sm:py-14 text-left">
       <div class="flex justify-between items-center mb-4">
         <div>
           <h3 id="productEditorTitle" class="text-xl font-extrabold text-gray-800">Edit product</h3>
@@ -665,10 +676,10 @@
     };
 
     const BUY_MAIL = {
-      NL: { btn: 'Aankoop doen met tegoed', subject: 'Aankoop met tegoed', hi: 'Hoi Surfcenter,', intro: 'Ik wil graag een aankoop doen met mijn consignatietegoed.', product: 'Product(en)', size: 'Maat / kleur', delivery: 'Ophalen in de winkel of verzenden', name: 'Naam', credit: 'Beschikbaar tegoed', bye: 'Groeten,' },
-      EN: { btn: 'Shop with my credit', subject: 'Purchase with credit', hi: 'Hi Surfcenter,', intro: 'I would like to make a purchase with my consignment credit.', product: 'Product(s)', size: 'Size / colour', delivery: 'Pick up in store or ship', name: 'Name', credit: 'Available credit', bye: 'Kind regards,' },
-      DE: { btn: 'Mit Guthaben einkaufen', subject: 'Kauf mit Guthaben', hi: 'Hallo Surfcenter,', intro: 'Ich m\u00F6chte gerne mit meinem Kommissionsguthaben einkaufen.', product: 'Produkt(e)', size: 'Gr\u00F6\u00DFe / Farbe', delivery: 'Abholung im Shop oder Versand', name: 'Name', credit: 'Verf\u00FCgbares Guthaben', bye: 'Viele Gr\u00FC\u00DFe' },
-      FR: { btn: 'Acheter avec mon cr\u00E9dit', subject: 'Achat avec cr\u00E9dit', hi: 'Bonjour Surfcenter,', intro: 'Je souhaite faire un achat avec mon cr\u00E9dit de d\u00E9p\u00F4t-vente.', product: 'Produit(s)', size: 'Taille / couleur', delivery: 'Retrait en magasin ou envoi', name: 'Nom', credit: 'Cr\u00E9dit disponible', bye: 'Cordialement,' }
+      NL: { add: 'Product toevoegen', btn: 'Aankoop doen', subject: 'Aankoop met tegoed', hi: 'Hoi Surfcenter,', intro: 'Ik wil graag een aankoop doen met mijn consignatietegoed.', product: 'Product(en)', size: 'Maat / kleur', delivery: 'Ophalen in de winkel of verzenden', name: 'Naam', credit: 'Beschikbaar tegoed', bye: 'Groeten,' },
+      EN: { add: 'Add product', btn: 'Shop with credit', subject: 'Purchase with credit', hi: 'Hi Surfcenter,', intro: 'I would like to make a purchase with my consignment credit.', product: 'Product(s)', size: 'Size / colour', delivery: 'Pick up in store or ship', name: 'Name', credit: 'Available credit', bye: 'Kind regards,' },
+      DE: { add: 'Produkt hinzuf\u00FCgen', btn: 'Mit Guthaben kaufen', subject: 'Kauf mit Guthaben', hi: 'Hallo Surfcenter,', intro: 'Ich m\u00F6chte gerne mit meinem Kommissionsguthaben einkaufen.', product: 'Produkt(e)', size: 'Gr\u00F6\u00DFe / Farbe', delivery: 'Abholung im Shop oder Versand', name: 'Name', credit: 'Verf\u00FCgbares Guthaben', bye: 'Viele Gr\u00FC\u00DFe' },
+      FR: { add: 'Ajouter un produit', btn: 'Acheter avec cr\u00E9dit', subject: 'Achat avec cr\u00E9dit', hi: 'Bonjour Surfcenter,', intro: 'Je souhaite faire un achat avec mon cr\u00E9dit de d\u00E9p\u00F4t-vente.', product: 'Produit(s)', size: 'Taille / couleur', delivery: 'Retrait en magasin ou envoi', name: 'Nom', credit: 'Cr\u00E9dit disponible', bye: 'Cordialement,' }
     };
 
     function openBuyMail() {
@@ -1139,8 +1150,11 @@
       document.getElementById('customerActions').classList.toggle('hidden', !customerLoginCode);
       customer._credit = disp90;
       document.getElementById('customerBuyLabel').textContent = BUY_MAIL[BUY_MAIL[lang] ? lang : 'EN'].btn;
-      document.getElementById('customerBuyHint').textContent = formatEuro(disp90) + ' \u2192';
-      document.getElementById('customerBuyBtn').classList.toggle('hidden', !(customerLoginCode && disp90 > 0));
+      const BM = BUY_MAIL[BUY_MAIL[lang] ? lang : 'EN'];
+      document.getElementById('customerAddLabel').textContent = BM.add;
+      document.getElementById('customerAddBtn').href = 'https://surf-center.github.io/my-balance/inkoop.html?type=consignatie&lang=' + (BUY_MAIL[lang] ? lang : 'EN');
+      document.getElementById('customerBuyBtn').classList.toggle('hidden', !(disp90 > 0));
+      document.getElementById('customerMainActions').classList.toggle('hidden', !customerLoginCode);
 
       const container = document.getElementById('productContainer');
       container.innerHTML = '';
@@ -1403,6 +1417,7 @@
       if (!data.success || !data.customer) { alert(data.error || 'Could not load customer details'); return; }
 
       selectedCustomer = data.customer;
+      openAdminPane();
 
       document.getElementById('adminEmptyState').classList.add('hidden');
       document.getElementById('adminInkoop').classList.add('hidden');
@@ -1807,7 +1822,20 @@
       if (render || !document.getElementById('adminInkoop').classList.contains('hidden')) renderInkoop();
     }
 
+    function openAdminPane() {
+      const p = document.getElementById('adminPane');
+      if (!p || window.innerWidth >= 768) return;
+      p.classList.add('sc-open'); p.scrollTop = 0; document.body.style.overflow = 'hidden';
+    }
+
+    function closeAdminPane() {
+      const p = document.getElementById('adminPane');
+      if (p) p.classList.remove('sc-open');
+      document.body.style.overflow = '';
+    }
+
     async function openInkoopOverview() {
+      openAdminPane();
       document.getElementById('adminEmptyState').classList.add('hidden');
       document.getElementById('adminDetail').classList.add('hidden');
       document.getElementById('adminInkoop').classList.remove('hidden');
@@ -2672,6 +2700,7 @@
 
     function resetApp() {
       customerLoginCode = ''; currentCustomer = null; adminLoginCode = '';
+      closeAdminPane();
       document.getElementById('customerActions').classList.add('hidden');
       document.getElementById('emailModal').classList.add('hidden');
       document.getElementById('saldoMessage').classList.add('hidden');
