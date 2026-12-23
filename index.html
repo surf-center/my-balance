@@ -757,7 +757,7 @@
       '{{Barcode}}', '{{Link}}', '{{SalePrice}}', '{{SaleDate}}',
       '{{TransactionAmount}}', '{{TransactionDate}}', '{{TransactionNote}}',
       '{{Rekeningnaam}}', '{{Rekeningnummer}}',
-      '{{TradeInLink}}', '{{ActiveItems}}'
+      '{{TradeInLink}}', '{{ActiveItems}}', '{{SoldItems}}'
     ];
 
     const LANGUAGE_FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', FR: '\uD83C\uDDEB\uD83C\uDDF7', DE: '\uD83C\uDDE9\uD83C\uDDEA', ES: '\uD83C\uDDEA\uD83C\uDDF8', IT: '\uD83C\uDDEE\uD83C\uDDF9' };
@@ -2576,6 +2576,14 @@
           return `${idx + 1}. ${i.product || ''}${price}${link}`;
         })
         .join('\n');
+      const soldItems = (customer?.allItems || customer?.items || [])
+        .filter(i => String(i.status || '').toLowerCase() === 'green')
+        .sort((a, b) => String(getSaleDate(b)).localeCompare(String(getSaleDate(a))))
+        .map((i, idx) => {
+          const date = getSaleDate(i) ? ` (${formatDate(getSaleDate(i))})` : '';
+          return `${idx + 1}. ${i.product || ''} \u2013 ${formatEuro(i.salePrice)}${date}`;
+        })
+        .join('\n');
       const replacements = {
         '{{Name}}': customer?.name || '',
         '{{FirstName}}': customer?.firstName || '',
@@ -2596,6 +2604,7 @@
         '{{Rekeningnaam}}': customer?.rekeningnaam || '',
         '{{Rekeningnummer}}': customer?.rekeningnummer || '',
         '{{TradeInLink}}': 'https://surf-center.com/en/trade-in',
+        '{{SoldItems}}': soldItems || '(geen verkochte items)',
         '{{ActiveItems}}': activeItems || '(geen actieve items)'
       };
       let subject = template.subject || '';
