@@ -218,6 +218,14 @@
     html.sc-dark #scApp .text-blue-700 { color: #93c5fd !important; }
     html.sc-dark #scApp .bg-blue-50 { background-color: rgba(59,130,246,.15) !important; }
     html.sc-dark #scApp .border-blue-200 { border-color: rgba(59,130,246,.4) !important; }
+    /* klantenlijst inklappen (desktop/tablet) */
+    #scApp .sc-side-open, #scApp .sc-side-close { display: none; }
+    @media (min-width: 768px) {
+      #scApp .sc-side-close { display: flex; }
+      #scApp #adminScreen.sc-side-closed .sc-grid { grid-template-columns: minmax(0, 1fr); }
+      #scApp #adminScreen.sc-side-closed .sc-side { display: none; }
+      #scApp #adminScreen.sc-side-closed .sc-side-open { display: inline-flex; }
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen px-3 py-4 sm:p-4">
@@ -288,16 +296,21 @@
 
   <!-- ADMIN SCREEN -->
   <div id="adminScreen" class="hidden w-full max-w-[1500px] mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
-    <div class="grid grid-cols-1 md:grid-cols-[340px_1fr] md:min-h-[720px]">
-      <div class="md:border-r border-gray-200 bg-gray-50 p-4 sm:p-6">
+    <div class="sc-grid grid grid-cols-1 md:grid-cols-[340px_1fr] md:min-h-[720px]">
+      <div class="sc-side md:border-r border-gray-200 bg-gray-50 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4 gap-3">
           <div class="text-left">
             <h2 class="text-2xl font-extrabold text-gray-800">Admin</h2>
             <p class="text-sm text-gray-500">Overview</p>
           </div>
-          <button onclick="resetApp()" class="p-2 bg-gray-200 hover:bg-gray-300 rounded-lg flex items-center justify-center" title="Logout">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAdminSide(true)" class="sc-side-close p-2 bg-gray-200 hover:bg-gray-300 rounded-lg items-center justify-center" title="Klantenlijst verbergen" aria-label="Klantenlijst verbergen">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6l-6 6 6 6M11 6l-6 6 6 6"/></svg>
+            </button>
+            <button onclick="resetApp()" class="p-2 bg-gray-200 hover:bg-gray-300 rounded-lg flex items-center justify-center" title="Logout">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
           </button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2 mb-6">
           <button onclick="openInkoopOverview()" class="h-11 px-3 bg-white hover:bg-gray-100 border border-gray-300 text-gray-900 rounded-lg font-bold text-sm flex items-center justify-center gap-2">
@@ -318,6 +331,7 @@
       </div>
 
       <div id="adminPane" class="p-4 sm:p-6 min-w-0 overflow-hidden">
+        <button type="button" onclick="toggleAdminSide(false)" class="sc-side-open items-center gap-2 h-9 px-3 mb-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold text-sm" title="Klantenlijst tonen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>Klanten</button>
         <button type="button" onclick="closeAdminPane()" aria-label="Sluiten" class="sc-pane-close w-10 h-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-2xl leading-none">&times;</button>
         <div id="adminEmptyState" class="h-full flex items-center justify-center text-left text-gray-400">
           <p class="mt-2 text-sm">Click a name on the left to view email and products.</p>
@@ -2132,6 +2146,9 @@
       if (render || !document.getElementById('adminInkoop').classList.contains('hidden')) renderInkoop();
     }
 
+    // Klantenlijst links in-/uitklappen, bijv. als de klant meekijkt
+    function toggleAdminSide(closed) { document.getElementById('adminScreen').classList.toggle('sc-side-closed', !!closed); }
+
     function openAdminPane() {
       const p = document.getElementById('adminPane');
       if (!p || window.innerWidth >= 768) return;
@@ -3031,6 +3048,7 @@
 
     function resetApp() {
       customerLoginCode = ''; currentCustomer = null; adminLoginCode = '';
+      toggleAdminSide(false);
       closeAdminPane();
       document.getElementById('customerActions').classList.add('hidden');
       document.getElementById('emailModal').classList.add('hidden');
