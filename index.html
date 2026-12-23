@@ -1544,7 +1544,7 @@
             <div class="font-bold text-gray-800 truncate flex items-center gap-2">
               ${escapeHtml(customer.name || '')}
               ${flag ? `<span class="text-base leading-none">${flag}</span>` : ''}
-              <span class="sign-badge ml-auto" data-name="${escapeHtml(customer.name || '')}">${signBadgeHtml(custData.get(customer.name), false)}</span>
+              <span class="sign-badge ml-auto" data-name="${escapeHtml(customer.name || '')}">${signBadgeHtml(custData.get(customer.name))}</span>
             </div>
             <div class="text-xs text-gray-400 mt-1">Login: ${escapeHtml(customer.loginCode || '')}</div>
           </div>`;
@@ -1652,7 +1652,7 @@
 
       renderAdminOverview(selectedCustomer);
       renderDeclarationButtons(document.getElementById('adminDeclarations'), selectedCustomer.declarations || [], 'NL', true);
-      document.getElementById('adminSignBadge').innerHTML = signBadgeHtml(selectedCustomer, true);
+      document.getElementById('adminSignBadge').innerHTML = signBadgeHtml(selectedCustomer);
     }
 
     // --- INKOOPVERKLARING -----------------------------------------------------
@@ -1662,7 +1662,7 @@
     let sigCtx = null;
 
     const DECL_UI = {
-      DE: { title: 'Ankaufserklärung',
+      DE: { soldTag: 'verkauft', title: 'Ankaufserklärung',
             signBtn: 'Erklärung unterschreiben',
             products: 'Produkte',
             signer: 'Name der unterzeichnenden Person',
@@ -1699,7 +1699,7 @@
             bankLocked: 'Möchtest du sie ändern? Schreib an aloha@surf-center.com oder frag im Shop.',
             bankT: 'Bankdaten hinzufügen',
             bankP: 'Damit wir dein Guthaben auszahlen können.' },
-      NL: { title: 'Inkoopverklaring', signBtn: 'Verklaring tekenen', products: 'Producten', signer: 'Naam ondertekenaar',
+      NL: { soldTag: 'verkocht', title: 'Inkoopverklaring', signBtn: 'Verklaring tekenen', products: 'Producten', signer: 'Naam ondertekenaar',
             address: 'Plaats', signature: 'Handtekening', clear: 'Wissen', hint: 'Teken hier met vinger of muis',
             cancel: 'Annuleer', save: 'Tekenen & opslaan', saving: 'Opslaan…', price: 'prijs', signed: 'al getekend',
             noItems: 'Geen open producten.',
@@ -1712,7 +1712,7 @@
             ibanBad: 'Dit IBAN klopt niet. Controleer het nummer.', bankBoth: 'Vul zowel de naam als het IBAN in.', phoneBad: 'Vul een geldig telefoonnummer in.',
             bankLocked: 'Wijzigen? Mail aloha@surf-center.com of vraag het in de winkel.',
             bankT: 'Vul je bankgegevens in', bankP: 'Dan kunnen we je tegoed uitbetalen.' },
-      EN: { title: 'Purchase declaration', signBtn: 'Sign declaration', products: 'Products', signer: 'Name of signatory',
+      EN: { soldTag: 'sold', title: 'Purchase declaration', signBtn: 'Sign declaration', products: 'Products', signer: 'Name of signatory',
             address: 'Place', signature: 'Signature', clear: 'Clear', hint: 'Sign here with your finger or mouse',
             cancel: 'Cancel', save: 'Sign & save', saving: 'Saving…', price: 'price', signed: 'already signed',
             noItems: 'No open products.',
@@ -1735,8 +1735,9 @@
       const declared = new Set();
       (cust.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
       return (cust.allItems || cust.items || [])
-        .filter(i => String(i.eol || '').toLowerCase() !== 'yes' && !(parseFloat(i.salePrice) > 0))
-        .filter(i => !onlyUnsigned || (i.barcode && !declared.has(String(i.barcode))));
+        .filter(i => String(i.eol || '').toLowerCase() !== 'yes')
+        .filter(i => !onlyUnsigned || (i.barcode && !declared.has(String(i.barcode))))
+        .sort((a, b) => (parseFloat(a.salePrice) > 0) - (parseFloat(b.salePrice) > 0));   // nog te koop eerst, daarna verkocht
     }
 
     function safeDeclUrl(u) {
@@ -1785,29 +1786,28 @@
 
     // --- TEKEN-STATUS (inkoopverklaring nog nodig?) ------------------------------
 
-    // null = alles getekend; 'nieuw' = nog nooit getekend; 'update' = nieuwe items sinds laatste handtekening
+    // null = alles getekend; blauw = al eens getekend en alleen nieuwe items erbij; geel = al het andere (ook een mix)
     function signState(cust) {
       if (!cust) return null;
-      const n = openDeclItems(cust, true).length;
-      if (!n) return null;
+      const items = openDeclItems(cust, true);
+      if (!items.length) return null;
+      const sold = items.filter(i => parseFloat(i.salePrice) > 0).length;
       const signedBefore = (cust.declarations || []).some(d => d.type !== 'inkoop');
-      return { n, kind: signedBefore ? 'update' : 'nieuw' };
+      return { n: items.length, sold, onlyNew: signedBefore && !sold };
     }
 
-    function signBadgeHtml(cust, long) {
+    function signBadgeHtml(cust) {
       const s = signState(cust);
       if (!s) return '';
-      const upd = s.kind === 'update';
-      const color = upd ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-      const title = upd ? s.n + ' nieuw product(en) nog niet getekend' : 'Nog geen verklaring getekend (' + s.n + ' product(en))';
-      const text = long ? (upd ? 'Update nodig: ' + s.n + ' nieuw' : 'Nog tekenen: ' + s.n) : s.n + (upd ? ' nieuw' : '');
-      return '<span title="' + escapeHtml(title) + '" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ' + color + '">\u270d\ufe0f ' + escapeHtml(text) + '</span>';
+      const color = s.onlyNew ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+      const title = s.n + ' nog niet getekend (' + (s.n - s.sold) + ' te koop, ' + s.sold + ' verkocht)';
+      return '<span title="' + escapeHtml(title) + '" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ' + color + '">\u270d\ufe0f ' + s.n + '</span>';
     }
 
     function updateSignBadge(cust) {
       if (!cust) return;
       document.querySelectorAll('#adminCustomerList .sign-badge').forEach(el => {
-        if (el.dataset.name === cust.name) el.innerHTML = signBadgeHtml(cust, false);
+        if (el.dataset.name === cust.name) el.innerHTML = signBadgeHtml(cust);
       });
     }
 
@@ -1852,6 +1852,7 @@
             <span class="block text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.product || '')}</span>
             <span class="block text-xs text-gray-400">${item.inkoop ? declT(L, 'price') + ' ' + escapeHtml(formatEuro(item.amount)) : (item.barcode ? 'SKU ' + escapeHtml(item.barcode) + ' \u00B7 ' : '') + 'min ' + escapeHtml(formatEuro(item.minPrice)) + ' \u00B7 ' + declT(L, 'price') + ' ' + escapeHtml(formatEuro(item.price))}${done ? ' \u00B7 <span class="text-green-700 font-semibold">' + declT(L, 'signed') + '</span>' : ''}</span>
           </span>
+          ${!item.inkoop && parseFloat(item.salePrice) > 0 ? `<span class="shrink-0 text-xs font-bold text-green-700">${escapeHtml(declT(L, 'soldTag') + ' ' + formatEuro(item.salePrice))}</span>` : ''}
           <input type="number" step="1" min="0" class="decl-amount${done ? ' decl-done' : ''} hidden w-24 p-2 rounded-lg border border-gray-300 text-sm text-right" value="${Math.round(parseFloat(item.price) || 0)}" title="Inkoopprijs">`;
         list.appendChild(row);
       });
