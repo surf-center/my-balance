@@ -243,7 +243,7 @@
   <div id="inputScreen" class="front-card w-full max-w-md mx-auto bg-black rounded-2xl shadow-2xl overflow-hidden transition-all">
     <div class="flex flex-col items-center px-8 pt-9 pb-6">
       <img src="https://i.postimg.cc/8zK9B9HC/logo.png" alt="Logo" class="w-full max-w-[200px] object-contain mb-3">
-      <p class="text-white/40 text-sm tracking-wide">Check your consignment status</p>
+      <p id="loginSub" class="text-white/40 text-sm tracking-wide">Check your consignment status</p>
     </div>
     <div class="px-6 pb-7">
       <input type="text" id="loginCode" placeholder="Login" autocomplete="off"
@@ -689,6 +689,10 @@
             <option value="FR">&#x1F1EB;&#x1F1F7; Frankrijk (FR)</option>
             <option value="ES">&#x1F1EA;&#x1F1F8; Spanje (ES)</option>
             <option value="IT">&#x1F1EE;&#x1F1F9; Italië (IT)</option>
+            <option value="DA">🇩🇰 Denemarken (DA)</option>
+            <option value="PT">🇵🇹 Portugal (PT)</option>
+            <option value="PL">🇵🇱 Polen (PL)</option>
+            <option value="SV">🇸🇪 Zweden (SV)</option>
           </select>
         </div>
         <div>
@@ -794,7 +798,7 @@
       '{{TradeInLink}}', '{{ActiveItems}}', '{{SoldItems}}'
     ];
 
-    const LANGUAGE_FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', FR: '\uD83C\uDDEB\uD83C\uDDF7', DE: '\uD83C\uDDE9\uD83C\uDDEA', ES: '\uD83C\uDDEA\uD83C\uDDF8', IT: '\uD83C\uDDEE\uD83C\uDDF9' };
+    const LANGUAGE_FLAGS = { NL: '\uD83C\uDDF3\uD83C\uDDF1', EN: '\uD83C\uDDEC\uD83C\uDDE7', FR: '\uD83C\uDDEB\uD83C\uDDF7', DE: '\uD83C\uDDE9\uD83C\uDDEA', ES: '\uD83C\uDDEA\uD83C\uDDF8', IT: '\uD83C\uDDEE\uD83C\uDDF9', DA: '\uD83C\uDDE9\uD83C\uDDF0', PT: '\uD83C\uDDF5\uD83C\uDDF9', PL: '\uD83C\uDDF5\uD83C\uDDF1', SV: '\uD83C\uDDF8\uD83C\uDDEA' };
 
     const TRANSACTION_LABELS = {
       uitbetaling_verzoek: 'Uitbetaling aangevraagd',
@@ -803,6 +807,12 @@
     };
 
     const UI_STRINGS = {
+      DA: {"items":"Varer","transactions":"My Balance","newSearch":"Log ud","viewDeclaration":"Se købserklæring","viewDeclarations":"Se købserklæringer","reserved":"reserveret","noItems":"Ingen varer fundet.","minPrice":"Min. pris","price":"Pris","soldLabel":"solgt","creditFrom":"Tilgodehavende fra:","txLabels":{"uitbetaling_verzoek":"Udbetaling anmodet","uitbetaling_gedaan":"Udbetaling","aankoop":"Køb med tilgodehavende"}},
+      ES: {"items":"Artículos","transactions":"My Balance","newSearch":"Cerrar sesión","viewDeclaration":"Ver declaración de compra","viewDeclarations":"Ver declaraciones de compra","reserved":"reservado","noItems":"No se han encontrado artículos.","minPrice":"Precio mín.","price":"Precio","soldLabel":"vendido(s)","creditFrom":"Saldo procedente de:","txLabels":{"uitbetaling_verzoek":"Pago solicitado","uitbetaling_gedaan":"Pago","aankoop":"Compra con saldo"}},
+      IT: {"items":"Articoli","transactions":"My Balance","newSearch":"Esci","viewDeclaration":"Vedi dichiarazione di acquisto","viewDeclarations":"Vedi dichiarazioni di acquisto","reserved":"riservato","noItems":"Nessun articolo trovato.","minPrice":"Prezzo min.","price":"Prezzo","soldLabel":"venduto/i","creditFrom":"Credito derivante da:","txLabels":{"uitbetaling_verzoek":"Pagamento richiesto","uitbetaling_gedaan":"Pagamento","aankoop":"Acquisto con credito"}},
+      PT: {"items":"Artigos","transactions":"My Balance","newSearch":"Terminar sessão","viewDeclaration":"Ver declaração de compra","viewDeclarations":"Ver declarações de compra","reserved":"reservado","noItems":"Nenhum artigo encontrado.","minPrice":"Preço mín.","price":"Preço","soldLabel":"vendido(s)","creditFrom":"Crédito proveniente de:","txLabels":{"uitbetaling_verzoek":"Pagamento pedido","uitbetaling_gedaan":"Pagamento","aankoop":"Compra com crédito"}},
+      PL: {"items":"Produkty","transactions":"My Balance","newSearch":"Wyloguj się","viewDeclaration":"Zobacz oświadczenie","viewDeclarations":"Zobacz oświadczenia","reserved":"zarezerwowane","noItems":"Nie znaleziono produktów.","minPrice":"Cena min.","price":"Cena","soldLabel":"sprzedane","creditFrom":"Środki z:","txLabels":{"uitbetaling_verzoek":"Zlecono wypłatę","uitbetaling_gedaan":"Wypłata","aankoop":"Zakup ze środków"}},
+      SV: {"items":"Artiklar","transactions":"My Balance","newSearch":"Logga ut","viewDeclaration":"Visa köpeförsäkran","viewDeclarations":"Visa köpeförsäkringar","reserved":"reserverat","noItems":"Inga artiklar hittades.","minPrice":"Minpris","price":"Pris","soldLabel":"sålda","creditFrom":"Tillgodohavande från:","txLabels":{"uitbetaling_verzoek":"Utbetalning begärd","uitbetaling_gedaan":"Utbetalning","aankoop":"Köp med tillgodohavande"}},
       NL: {
         items: 'Items', transactions: 'My Balance', newSearch: 'Uitloggen', viewDeclaration: 'Bekijk inkoopverklaring', viewDeclarations: 'Bekijk inkoopverklaringen',
         reserved: 'gereserveerd', noItems: 'Geen items gevonden.',
@@ -834,6 +844,12 @@
     };
 
     const BUY_MAIL = {
+      DA: {"add":"Tilføj produkt","btn":"Køb med tilgodehavende","subject":"Køb med tilgodehavende","hi":"Hej Surfcenter,","intro":"Jeg vil gerne købe noget med mit kommissionstilgodehavende.","product":"Produkt(er)","size":"Størrelse / farve","delivery":"Afhentning i butikken eller forsendelse","name":"Navn","credit":"Tilgængeligt tilgodehavende","bye":"Venlig hilsen"},
+      ES: {"add":"Añadir producto","btn":"Comprar con saldo","subject":"Compra con saldo","hi":"Hola Surfcenter:","intro":"Me gustaría hacer una compra con mi saldo de consignación.","product":"Producto(s)","size":"Talla / color","delivery":"Recogida en tienda o envío","name":"Nombre","credit":"Saldo disponible","bye":"Un saludo,"},
+      IT: {"add":"Aggiungi prodotto","btn":"Acquista con credito","subject":"Acquisto con credito","hi":"Ciao Surfcenter,","intro":"Vorrei fare un acquisto con il mio credito del conto vendita.","product":"Prodotto/i","size":"Taglia / colore","delivery":"Ritiro in negozio o spedizione","name":"Nome","credit":"Credito disponibile","bye":"Cordiali saluti,"},
+      PT: {"add":"Adicionar produto","btn":"Comprar com crédito","subject":"Compra com crédito","hi":"Olá Surfcenter,","intro":"Gostaria de fazer uma compra com o meu crédito de consignação.","product":"Produto(s)","size":"Tamanho / cor","delivery":"Levantamento na loja ou envio","name":"Nome","credit":"Crédito disponível","bye":"Com os melhores cumprimentos,"},
+      PL: {"add":"Dodaj produkt","btn":"Kup za środki","subject":"Zakup ze środków","hi":"Cześć Surfcenter,","intro":"Chcę dokonać zakupu za moje środki z komisu.","product":"Produkt(y)","size":"Rozmiar / kolor","delivery":"Odbiór w sklepie lub wysyłka","name":"Imię i nazwisko","credit":"Dostępne środki","bye":"Pozdrawiam,"},
+      SV: {"add":"Lägg till produkt","btn":"Handla med tillgodohavande","subject":"Köp med tillgodohavande","hi":"Hej Surfcenter,","intro":"Jag vill gärna handla för mitt kommissionstillgodohavande.","product":"Produkt(er)","size":"Storlek / färg","delivery":"Hämtning i butik eller leverans","name":"Namn","credit":"Tillgängligt tillgodohavande","bye":"Vänliga hälsningar,"},
       NL: { add: 'Product toevoegen', btn: 'Aankoop doen', subject: 'Aankoop met tegoed', hi: 'Hoi Surfcenter,', intro: 'Ik wil graag een aankoop doen met mijn consignatietegoed.', product: 'Product(en)', size: 'Maat / kleur', delivery: 'Ophalen in de winkel of verzenden', name: 'Naam', credit: 'Beschikbaar tegoed', bye: 'Groeten,' },
       EN: { add: 'Add product', btn: 'Shop with credit', subject: 'Purchase with credit', hi: 'Hi Surfcenter,', intro: 'I would like to make a purchase with my consignment credit.', product: 'Product(s)', size: 'Size / colour', delivery: 'Pick up in store or ship', name: 'Name', credit: 'Available credit', bye: 'Kind regards,' },
       DE: { add: 'Produkt hinzuf\u00FCgen', btn: 'Mit Guthaben kaufen', subject: 'Kauf mit Guthaben', hi: 'Hallo Surfcenter,', intro: 'Ich m\u00F6chte gerne mit meinem Kommissionsguthaben einkaufen.', product: 'Produkt(e)', size: 'Gr\u00F6\u00DFe / Farbe', delivery: 'Abholung im Shop oder Versand', name: 'Name', credit: 'Verf\u00FCgbares Guthaben', bye: 'Viele Gr\u00FC\u00DFe' },
@@ -880,6 +896,21 @@
     let customerLoginCode = '';
     let currentCustomer = null;
     let declCustomerMode = false;
+
+    // Woorden bij transacties en teksten van het inlogscherm, per taal
+    const TX_WORDS = {"NL":["transactie","transacties","Geen geschiedenis"],"EN":["transaction","transactions","No history"],"DE":["Transaktion","Transaktionen","Kein Verlauf"],"FR":["transaction","transactions","Aucun historique"],"DA":["transaktion","transaktioner","Ingen historik"],"ES":["transacción","transacciones","Sin historial"],"IT":["transazione","transazioni","Nessuno storico"],"PT":["transação","transações","Sem histórico"],"PL":["transakcja","transakcje","Brak historii"],"SV":["transaktion","transaktioner","Ingen historik"]};
+    function txWords(lang) { return TX_WORDS[String(lang || '').toUpperCase().trim()] || TX_WORDS.EN; }
+    const LOGIN_UI = {"NL":["Bekijk de status van je consignatie","Inloggen","Niet gevonden:","Controleer je login."],"EN":["Check your consignment status","Login","Not found:","Please check your login."],"DE":["Status deiner Kommissionsware ansehen","Anmelden","Nicht gefunden:","Bitte prüfe deinen Login."],"FR":["Consultez l’état de votre dépôt-vente","Se connecter","Introuvable :","Vérifiez votre code."],"DA":["Se status på din kommission","Log ind","Ikke fundet:","Kontrollér dit login."],"ES":["Consulta el estado de tu consignación","Iniciar sesión","No encontrado:","Comprueba tu código."],"IT":["Controlla lo stato del tuo conto vendita","Accedi","Non trovato:","Controlla il tuo codice."],"PT":["Consulte o estado da sua consignação","Entrar","Não encontrado:","Verifique o seu código."],"PL":["Sprawdź status swojego komisu","Zaloguj się","Nie znaleziono:","Sprawdź swój kod."],"SV":["Se status för din kommission","Logga in","Hittades inte:","Kontrollera din kod."]};
+    // Op surf-center.com volgt het inlogscherm de taal van de winkelweergave
+    function loginTexts() {
+      const l = document.querySelector('.page-wrapper') ? String(document.documentElement.lang || '').slice(0, 2).toUpperCase() : '';
+      return LOGIN_UI[l] || LOGIN_UI.EN;
+    }
+    (function () {
+      const T = loginTexts(), sub = document.getElementById('loginSub'), inp = document.getElementById('loginCode');
+      if (sub) sub.textContent = T[0];
+      if (inp) inp.placeholder = T[1];
+    })();
 
     // --- UTILS ----------------------------------------------------------------
 
@@ -934,7 +965,7 @@
 
     function showError(message) {
       const err = document.getElementById('errorMessage');
-      err.innerHTML = `<span class="font-medium">Niet gevonden:</span> ${escapeHtml(message || 'Controleer je login.')}`;
+      err.innerHTML = `<span class="font-medium">${escapeHtml(loginTexts()[2])}</span> ${escapeHtml(message || loginTexts()[3])}`;
       err.classList.remove('hidden');
       setTimeout(() => err.classList.add('hidden'), 4000);
     }
@@ -1254,7 +1285,7 @@
         const data = await parseResponse(response);
         document.getElementById('loadingState').classList.add('hidden');
         if (!data || data.success === false || !data.mode) {
-          showError((data && data.error) || 'Controleer je login.');
+          showError((data && data.error) || '');
           return;
         }
         if (data.mode === 'admin') { adminLoginCode = id; await openAdminMode(); return; }
@@ -1317,7 +1348,7 @@
       document.getElementById('customerBuyLabel').textContent = BUY_MAIL[BUY_MAIL[lang] ? lang : 'EN'].btn;
       const BM = BUY_MAIL[BUY_MAIL[lang] ? lang : 'EN'];
       document.getElementById('customerAddLabel').textContent = BM.add;
-      document.getElementById('customerAddBtn').href = 'https://surf-center.github.io/my-balance/inkoop.html?type=consignatie&lang=' + (BUY_MAIL[lang] ? lang : 'EN');
+      document.getElementById('customerAddBtn').href = 'https://surf-center.github.io/my-balance/inkoop.html?type=consignatie&lang=' + (['NL', 'EN', 'DE', 'FR'].includes(lang) ? lang : 'EN');
       document.getElementById('customerMainActions').classList.toggle('hidden', !customerLoginCode);
 
       const container = document.getElementById('productContainer');
@@ -1446,8 +1477,8 @@
       const soldCount = soldItems.length;
       const parts = [];
       if (soldCount > 0) parts.push(soldCount + ' ' + t(lang, 'soldLabel'));
-      if (txCount > 0) parts.push(txCount + ' ' + (txCount === 1 ? (lang === 'NL' ? 'transactie' : 'transaction') : (lang === 'NL' ? 'transacties' : 'transactions')));
-      if (parts.length === 0) parts.push(lang === 'NL' ? 'Geen geschiedenis' : 'No history');
+      if (txCount > 0) parts.push(txCount + ' ' + txWords(lang)[txCount === 1 ? 0 : 1]);
+      if (parts.length === 0) parts.push(txWords(lang)[2]);
       const headerLabel = parts.join(' \u00B7 ');
 
       const wrapper = document.createElement('div');
@@ -1676,6 +1707,13 @@
     let sigCtx = null;
 
     const DECL_UI = {
+      FR: {"title":"Déclaration d’achat","signBtn":"Signer la déclaration","products":"Produits","signer":"Nom du signataire","address":"Lieu","signature":"Signature","clear":"Effacer","hint":"Signez ici avec le doigt ou la souris","cancel":"Annuler","save":"Signer et enregistrer","saving":"Enregistrement…","price":"prix","signed":"déjà signé","noItems":"Aucun produit ouvert.","intro":"Le/la soussigné(e) déclare être propriétaire de ces biens, qu’ils n’ont pas été volés ni obtenus illégalement et qu’ils sont libres de tout droit de tiers, et","termsC":"les confie en dépôt-vente à Surfcenter : vente au moins au prix minimum, versement de 80 % (argent) ou 90 % (crédit) du prix de vente.","termsI":"les vend et les cède à Surfcenter au prix d’achat indiqué.","errItems":"Sélectionnez au moins un produit.","errSig":"Veuillez d’abord signer.","errName":"Veuillez indiquer le nom du signataire.","errSave":"Échec de l’enregistrement","emailBtn":"Mes données","emailTitle":"Mes données","emailNow":"Adresse actuelle :","emailSave":"Enregistrer","emailBad":"Veuillez saisir une adresse e-mail valide.","emailOk":"Vos données ont été enregistrées.","lblEmail":"E-mail","lblPhone":"Téléphone","lblRnaam":"Titulaire du compte","lblIban":"IBAN (numéro de compte)","ibanBad":"Cet IBAN n’est pas valide. Vérifiez le numéro.","bankBoth":"Veuillez indiquer le nom et l’IBAN.","phoneBad":"Veuillez saisir un numéro de téléphone valide.","bankLocked":"Besoin de le modifier ? Écrivez à aloha@surf-center.com ou demandez en magasin.","bankT":"Ajoutez vos coordonnées bancaires","bankP":"Pour que nous puissions vous verser votre solde.","soldTag":"vendu"},
+      DA: {"title":"Købserklæring","signBtn":"Underskriv erklæring","products":"Produkter","signer":"Underskrivers navn","address":"Sted","signature":"Underskrift","clear":"Ryd","hint":"Underskriv her med finger eller mus","cancel":"Annuller","save":"Underskriv og gem","saving":"Gemmer…","price":"pris","signed":"allerede underskrevet","noItems":"Ingen åbne produkter.","intro":"Undertegnede erklærer at være ejer af disse varer, at de ikke er stjålet eller uretmæssigt erhvervet, og at de er fri for tredjeparts rettigheder, og","termsC":"overdrager dem i kommission til Surfcenter: salg til mindst minimumsprisen, udbetaling 80 % (penge) eller 90 % (tilgodehavende) af salgsprisen.","termsI":"sælger og overdrager dem til Surfcenter til den angivne købspris.","errItems":"Vælg mindst ét produkt.","errSig":"Underskriv venligst først.","errName":"Angiv underskriverens navn.","errSave":"Kunne ikke gemme","emailBtn":"Mine oplysninger","emailTitle":"Mine oplysninger","emailNow":"Nuværende adresse:","emailSave":"Gem","emailBad":"Angiv en gyldig e-mailadresse.","emailOk":"Dine oplysninger er gemt.","lblEmail":"E-mail","lblPhone":"Telefon","lblRnaam":"Kontohaver","lblIban":"IBAN (kontonummer)","ibanBad":"Dette IBAN er ikke gyldigt. Kontrollér nummeret.","bankBoth":"Angiv både navn og IBAN.","phoneBad":"Angiv et gyldigt telefonnummer.","bankLocked":"Skal det ændres? Skriv til aloha@surf-center.com eller spørg i butikken.","bankT":"Tilføj dine bankoplysninger","bankP":"Så vi kan udbetale din saldo.","soldTag":"solgt"},
+      ES: {"title":"Declaración de compra","signBtn":"Firmar declaración","products":"Productos","signer":"Nombre del firmante","address":"Lugar","signature":"Firma","clear":"Borrar","hint":"Firma aquí con el dedo o el ratón","cancel":"Cancelar","save":"Firmar y guardar","saving":"Guardando…","price":"precio","signed":"ya firmado","noItems":"No hay productos abiertos.","intro":"El/la abajo firmante declara ser propietario/a de estos bienes, que no han sido robados ni obtenidos ilegalmente y que están libres de derechos de terceros, y","termsC":"los entrega en consignación a Surfcenter: venta como mínimo al precio mínimo, pago del 80 % (dinero) o del 90 % (saldo) del precio de venta.","termsI":"los vende y transfiere a Surfcenter por el precio de compra indicado.","errItems":"Selecciona al menos un producto.","errSig":"Firma primero, por favor.","errName":"Introduce el nombre del firmante.","errSave":"No se ha podido guardar","emailBtn":"Mis datos","emailTitle":"Mis datos","emailNow":"Dirección actual:","emailSave":"Guardar","emailBad":"Introduce una dirección de correo válida.","emailOk":"Tus datos se han guardado.","lblEmail":"Correo electrónico","lblPhone":"Teléfono","lblRnaam":"Titular de la cuenta","lblIban":"IBAN (número de cuenta)","ibanBad":"Este IBAN no es válido. Comprueba el número.","bankBoth":"Introduce tanto el nombre como el IBAN.","phoneBad":"Introduce un número de teléfono válido.","bankLocked":"¿Necesitas cambiarlo? Escribe a aloha@surf-center.com o pregunta en la tienda.","bankT":"Añade tus datos bancarios","bankP":"Para que podamos pagarte tu saldo.","soldTag":"vendido"},
+      IT: {"title":"Dichiarazione di acquisto","signBtn":"Firma la dichiarazione","products":"Prodotti","signer":"Nome del firmatario","address":"Luogo","signature":"Firma","clear":"Cancella","hint":"Firma qui con il dito o il mouse","cancel":"Annulla","save":"Firma e salva","saving":"Salvataggio…","price":"prezzo","signed":"già firmato","noItems":"Nessun prodotto aperto.","intro":"Il/la sottoscritto/a dichiara di essere proprietario/a di questi beni, che non sono stati rubati o ottenuti illecitamente e che sono liberi da diritti di terzi, e","termsC":"li affida in conto vendita a Surfcenter: vendita almeno al prezzo minimo, pagamento dell’80% (denaro) o del 90% (credito) del prezzo di vendita.","termsI":"li vende e li trasferisce a Surfcenter al prezzo di acquisto indicato.","errItems":"Seleziona almeno un prodotto.","errSig":"Prima firma, per favore.","errName":"Inserisci il nome del firmatario.","errSave":"Salvataggio non riuscito","emailBtn":"I miei dati","emailTitle":"I miei dati","emailNow":"Indirizzo attuale:","emailSave":"Salva","emailBad":"Inserisci un indirizzo e-mail valido.","emailOk":"I tuoi dati sono stati salvati.","lblEmail":"E-mail","lblPhone":"Telefono","lblRnaam":"Intestatario del conto","lblIban":"IBAN (numero di conto)","ibanBad":"Questo IBAN non è valido. Controlla il numero.","bankBoth":"Inserisci sia il nome sia l’IBAN.","phoneBad":"Inserisci un numero di telefono valido.","bankLocked":"Vuoi modificarlo? Scrivi a aloha@surf-center.com o chiedi in negozio.","bankT":"Aggiungi i tuoi dati bancari","bankP":"Così possiamo versarti il tuo saldo.","soldTag":"venduto"},
+      PT: {"title":"Declaração de compra","signBtn":"Assinar declaração","products":"Produtos","signer":"Nome do signatário","address":"Local","signature":"Assinatura","clear":"Limpar","hint":"Assine aqui com o dedo ou o rato","cancel":"Cancelar","save":"Assinar e guardar","saving":"A guardar…","price":"preço","signed":"já assinado","noItems":"Sem produtos em aberto.","intro":"O/A abaixo assinado/a declara ser proprietário/a destes bens, que não foram roubados nem obtidos ilegalmente e que estão livres de direitos de terceiros, e","termsC":"entrega-os à consignação à Surfcenter: venda no mínimo pelo preço mínimo, pagamento de 80% (dinheiro) ou 90% (crédito) do preço de venda.","termsI":"vende-os e transfere-os para a Surfcenter pelo preço de compra indicado.","errItems":"Selecione pelo menos um produto.","errSig":"Assine primeiro, por favor.","errName":"Introduza o nome do signatário.","errSave":"Não foi possível guardar","emailBtn":"Os meus dados","emailTitle":"Os meus dados","emailNow":"Endereço atual:","emailSave":"Guardar","emailBad":"Introduza um endereço de e-mail válido.","emailOk":"Os seus dados foram guardados.","lblEmail":"E-mail","lblPhone":"Telefone","lblRnaam":"Titular da conta","lblIban":"IBAN (número de conta)","ibanBad":"Este IBAN não é válido. Verifique o número.","bankBoth":"Introduza o nome e o IBAN.","phoneBad":"Introduza um número de telefone válido.","bankLocked":"Precisa de alterar? Escreva para aloha@surf-center.com ou pergunte na loja.","bankT":"Adicione os seus dados bancários","bankP":"Para podermos pagar o seu saldo.","soldTag":"vendido"},
+      PL: {"title":"Oświadczenie sprzedaży","signBtn":"Podpisz oświadczenie","products":"Produkty","signer":"Imię i nazwisko podpisującego","address":"Miejscowość","signature":"Podpis","clear":"Wyczyść","hint":"Podpisz tutaj palcem lub myszą","cancel":"Anuluj","save":"Podpisz i zapisz","saving":"Zapisywanie…","price":"cena","signed":"już podpisane","noItems":"Brak otwartych produktów.","intro":"Niżej podpisany/a oświadcza, że jest właścicielem tych towarów, że nie zostały one skradzione ani nabyte bezprawnie i że są wolne od praw osób trzecich, oraz","termsC":"przekazuje je w komis firmie Surfcenter: sprzedaż co najmniej za cenę minimalną, wypłata 80% (pieniądze) lub 90% (środki do wykorzystania) ceny sprzedaży.","termsI":"sprzedaje je i przekazuje firmie Surfcenter za podaną cenę zakupu.","errItems":"Wybierz co najmniej jeden produkt.","errSig":"Najpierw złóż podpis.","errName":"Podaj imię i nazwisko podpisującego.","errSave":"Nie udało się zapisać","emailBtn":"Moje dane","emailTitle":"Moje dane","emailNow":"Obecny adres:","emailSave":"Zapisz","emailBad":"Podaj prawidłowy adres e-mail.","emailOk":"Twoje dane zostały zapisane.","lblEmail":"E-mail","lblPhone":"Telefon","lblRnaam":"Właściciel konta","lblIban":"IBAN (numer konta)","ibanBad":"Ten IBAN jest nieprawidłowy. Sprawdź numer.","bankBoth":"Podaj zarówno nazwisko, jak i IBAN.","phoneBad":"Podaj prawidłowy numer telefonu.","bankLocked":"Chcesz to zmienić? Napisz na aloha@surf-center.com lub zapytaj w sklepie.","bankT":"Dodaj dane bankowe","bankP":"Abyśmy mogli wypłacić Twoje środki.","soldTag":"sprzedane"},
+      SV: {"title":"Köpeförsäkran","signBtn":"Signera försäkran","products":"Produkter","signer":"Undertecknarens namn","address":"Ort","signature":"Underskrift","clear":"Rensa","hint":"Skriv under här med finger eller mus","cancel":"Avbryt","save":"Signera och spara","saving":"Sparar…","price":"pris","signed":"redan signerad","noItems":"Inga öppna produkter.","intro":"Undertecknad försäkrar att han/hon äger dessa varor, att de inte är stulna eller olagligt förvärvade och att de är fria från tredje parts rättigheter, och","termsC":"lämnar dem i kommission till Surfcenter: försäljning för minst minimipriset, utbetalning 80 % (pengar) eller 90 % (tillgodohavande) av försäljningspriset.","termsI":"säljer och överlåter dem till Surfcenter för det angivna inköpspriset.","errItems":"Välj minst en produkt.","errSig":"Skriv under först.","errName":"Ange undertecknarens namn.","errSave":"Det gick inte att spara","emailBtn":"Mina uppgifter","emailTitle":"Mina uppgifter","emailNow":"Nuvarande adress:","emailSave":"Spara","emailBad":"Ange en giltig e-postadress.","emailOk":"Dina uppgifter har sparats.","lblEmail":"E-post","lblPhone":"Telefon","lblRnaam":"Kontoinnehavare","lblIban":"IBAN (kontonummer)","ibanBad":"Detta IBAN är inte giltigt. Kontrollera numret.","bankBoth":"Ange både namn och IBAN.","phoneBad":"Ange ett giltigt telefonnummer.","bankLocked":"Behöver du ändra? Mejla aloha@surf-center.com eller fråga i butiken.","bankT":"Lägg till dina bankuppgifter","bankP":"Så att vi kan betala ut ditt saldo.","soldTag":"såld"},
       DE: { soldTag: 'verkauft', title: 'Ankaufserklärung',
             signBtn: 'Erklärung unterschreiben',
             products: 'Produkte',
@@ -2618,10 +2656,12 @@
       const select = document.getElementById('templateSelect');
       select.innerHTML = '';
       const customerLang = String(selectedCustomer?.language || '').toUpperCase().trim();
+      // Geen mails in de taal van de klant? Dan de Engelse tonen
+      const mailLang = adminTemplates.some(x => String(x.language || '').toUpperCase().trim() === customerLang) ? customerLang : 'EN';
       const filtered = adminTemplates.filter(template => {
         if (template.type !== type && !(template.type === 'both' && (type === 'customer' || type === 'product'))) return false;
         const templateLang = String(template.language || '').toUpperCase().trim();
-        return !templateLang || !customerLang || templateLang === customerLang;
+        return !templateLang || !customerLang || templateLang === mailLang;
       });
       if (!filtered.length) {
         const option = document.createElement('option');
