@@ -10,6 +10,15 @@
 <meta name="theme-color" content="#ffffff">
   <script>(function(){var h=document.documentElement;h.classList.toggle('sc-dark',h.dataset.theme==='dark');function w(){var b=document.body;if(!b)return;new MutationObserver(function(){if(h.classList.contains('dark-theme-pending'))return;var d=b.classList.contains('dark-theme');h.classList.toggle('sc-dark',d);if(h.dataset.theme)h.dataset.theme=d?'dark':'light';}).observe(b,{attributes:true,attributeFilter:['class']});}if(document.body)w();else document.addEventListener('DOMContentLoaded',w);})();</script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>/* Op surf-center.com: Tailwind alleen binnen #scApp, zodat header, menu en logo van de site intact blijven */
+  (function(){
+    var host=document.querySelector('.page-wrapper');
+    if(!host||!window.tailwind)return;
+    tailwind.config={important:'#scApp',corePlugins:{preflight:false}};
+    var re=/\*, ::before, ::after\s*\{/g;
+    function scope(){document.querySelectorAll('style').forEach(function(s){var c=s.textContent;if(c.indexOf('--tw-border-spacing-x')===-1||c.length<500||!/^\s*(\/\*[^]*?\*\/\s*)?\*, ::before, ::after/.test(c))return;s.textContent=c.replace(re,'#scApp, #scApp *, #scApp ::before, #scApp ::after{');});}
+    scope();new MutationObserver(scope).observe(document.head,{childList:true,subtree:true,characterData:true});
+  })();</script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
@@ -199,6 +208,16 @@
       body.cms-my-balance [data-content-type="row"][data-element="main"], body.cms-my-balance [data-content-type="row"] [data-element="inner"], body.cms-my-balance [data-content-type="html"] { padding-left: 0 !important; padding-right: 0 !important; }
     }
     body.cms-my-balance #saldoMessage, body.cms-my-balance #adminScreen { text-align: left; }
+    /* sc-contrast: leesbaarder in licht en donker */
+    html:not(.sc-dark) #scApp .text-gray-400, html:not(.sc-dark) #scApp .article-number { color: #6b7280 !important; }
+    html:not(.sc-dark) #scApp .text-gray-300 { color: #9ca3af !important; }
+    #scApp .bg-cyan-600 { background-color: #0e7490 !important; }
+    #scApp .bg-cyan-600:hover { background-color: #155e75 !important; }
+    #scApp #inputScreen .text-white\/40 { color: rgba(255,255,255,.65) !important; }
+    #scApp #signatureHint { color: #6b7280 !important; }
+    html.sc-dark #scApp .text-blue-700 { color: #93c5fd !important; }
+    html.sc-dark #scApp .bg-blue-50 { background-color: rgba(59,130,246,.15) !important; }
+    html.sc-dark #scApp .border-blue-200 { border-color: rgba(59,130,246,.4) !important; }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen px-3 py-4 sm:p-4">
@@ -398,7 +417,7 @@
               </button>
             </div>
             <div class="mt-5 flex items-center justify-between gap-3">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Inkoopverklaringen</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-2">Inkoopverklaringen <span id="adminSignBadge" class="normal-case tracking-normal"></span></p>
               <button onclick="openDeclarationModal()"
                 class="px-3 py-1.5 bg-black hover:bg-gray-800 text-white font-bold rounded-lg text-xs whitespace-nowrap transition">
                 + Tekenen
@@ -582,6 +601,7 @@
               <select id="templateTypeInput" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-left">
                 <option value="product">product</option>
                 <option value="customer">customer</option>
+                <option value="both">klant + product</option>
                 <option value="uitbetaling_verzoek">uitbetaling verzoek</option>
                 <option value="uitbetaling_gedaan">uitbetaling gedaan</option>
                 <option value="aankoop">aankoop</option>
@@ -913,12 +933,15 @@
       catch (e) { throw new Error(text || 'Invalid JSON response'); }
     }
 
+    // Beheerderscode meesturen bij alle beheeracties (het Apps Script kan daarop controleren)
+    function adminParam() { return adminLoginCode ? '&adminCode=' + encodeURIComponent(adminLoginCode) : ''; }
+
     async function postData(payload) {
       if (typeof custInflight !== 'undefined') custInflight.clear();   // na wijzigingen altijd vers laden
       const response = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(adminLoginCode && !payload.adminCode ? Object.assign({ adminCode: adminLoginCode }, payload) : payload)
       });
       return await parseResponse(response);
     }
@@ -1494,10 +1517,11 @@
       loadInkoop(false);
       await Promise.all([loadAdminCustomers(), loadTemplates()]);
       renderPlaceholderButtons();
+      loadSignBadges();
     }
 
     async function loadAdminCustomers() {
-      const response = await fetch(`${APPS_SCRIPT_URL}?action=getAdminCustomers`);
+      const response = await fetch(`${APPS_SCRIPT_URL}?action=getAdminCustomers${adminParam()}`);
       const data = await parseResponse(response);
       if (!data.success) { alert(data.error || 'Could not load customers'); return; }
       adminCustomers = data.customers || [];
@@ -1520,6 +1544,7 @@
             <div class="font-bold text-gray-800 truncate flex items-center gap-2">
               ${escapeHtml(customer.name || '')}
               ${flag ? `<span class="text-base leading-none">${flag}</span>` : ''}
+              <span class="sign-badge ml-auto" data-name="${escapeHtml(customer.name || '')}">${signBadgeHtml(custData.get(customer.name), false)}</span>
             </div>
             <div class="text-xs text-gray-400 mt-1">Login: ${escapeHtml(customer.loginCode || '')}</div>
           </div>`;
@@ -1550,9 +1575,9 @@
     function loadCustomerDetail(name) {
       const f = custInflight.get(name);
       if (f && Date.now() - f.t < 8000) return f.p;
-      const p = fetch(`${APPS_SCRIPT_URL}?action=getCustomerDetails&name=${encodeURIComponent(name)}`)
+      const p = fetch(`${APPS_SCRIPT_URL}?action=getCustomerDetails&name=${encodeURIComponent(name)}${adminParam()}`)
         .then(parseResponse)
-        .then(d => { if (d && d.success && d.customer) custData.set(name, d.customer); return d; });
+        .then(d => { if (d && d.success && d.customer) { custData.set(name, d.customer); updateSignBadge(d.customer); } return d; });
       p.catch(() => {});
       custInflight.set(name, { p, t: Date.now() });
       return p;
@@ -1627,6 +1652,7 @@
 
       renderAdminOverview(selectedCustomer);
       renderDeclarationButtons(document.getElementById('adminDeclarations'), selectedCustomer.declarations || [], 'NL', true);
+      document.getElementById('adminSignBadge').innerHTML = signBadgeHtml(selectedCustomer, true);
     }
 
     // --- INKOOPVERKLARING -----------------------------------------------------
@@ -1636,6 +1662,43 @@
     let sigCtx = null;
 
     const DECL_UI = {
+      DE: { title: 'Ankaufserklärung',
+            signBtn: 'Erklärung unterschreiben',
+            products: 'Produkte',
+            signer: 'Name der unterzeichnenden Person',
+            address: 'Ort',
+            signature: 'Unterschrift',
+            clear: 'Löschen',
+            hint: 'Hier mit Finger oder Maus unterschreiben',
+            cancel: 'Abbrechen',
+            save: 'Unterschreiben & speichern',
+            saving: 'Wird gespeichert…',
+            price: 'Preis',
+            signed: 'bereits unterschrieben',
+            noItems: 'Keine offenen Produkte.',
+            intro: 'Die unterzeichnende Person erklärt, Eigentümer dieser Waren zu sein, dass sie nicht gestohlen oder unrechtmäßig erworben wurden und frei von Rechten Dritter sind, und',
+            termsC: 'gibt sie Surfcenter in Kommission: Verkauf mindestens zum Mindestpreis, Auszahlung 80 % (Geld) oder 90 % (Guthaben) des Verkaufspreises.',
+            termsI: 'verkauft und überträgt sie an Surfcenter zum angegebenen Ankaufspreis.',
+            errItems: 'Bitte wähle mindestens ein Produkt aus.',
+            errSig: 'Bitte zuerst unterschreiben.',
+            errName: 'Bitte gib den Namen der unterzeichnenden Person ein.',
+            errSave: 'Speichern fehlgeschlagen',
+            emailBtn: 'Meine Daten',
+            emailTitle: 'Meine Daten',
+            emailNow: 'Aktuelle Adresse:',
+            emailSave: 'Speichern',
+            emailBad: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+            emailOk: 'Deine Daten wurden gespeichert.',
+            lblEmail: 'E-Mail',
+            lblPhone: 'Telefon',
+            lblRnaam: 'Kontoinhaber',
+            lblIban: 'IBAN (Kontonummer)',
+            ibanBad: 'Diese IBAN ist ungültig. Bitte prüfe die Nummer.',
+            bankBoth: 'Bitte gib sowohl den Namen als auch die IBAN ein.',
+            phoneBad: 'Bitte gib eine gültige Telefonnummer ein.',
+            bankLocked: 'Möchtest du sie ändern? Schreib an aloha@surf-center.com oder frag im Shop.',
+            bankT: 'Bankdaten hinzufügen',
+            bankP: 'Damit wir dein Guthaben auszahlen können.' },
       NL: { title: 'Inkoopverklaring', signBtn: 'Verklaring tekenen', products: 'Producten', signer: 'Naam ondertekenaar',
             address: 'Plaats', signature: 'Handtekening', clear: 'Wissen', hint: 'Teken hier met vinger of muis',
             cancel: 'Annuleer', save: 'Tekenen & opslaan', saving: 'Opslaan…', price: 'prijs', signed: 'al getekend',
@@ -1718,6 +1781,41 @@
         }
         container.appendChild(a);
       });
+    }
+
+    // --- TEKEN-STATUS (inkoopverklaring nog nodig?) ------------------------------
+
+    // null = alles getekend; 'nieuw' = nog nooit getekend; 'update' = nieuwe items sinds laatste handtekening
+    function signState(cust) {
+      if (!cust) return null;
+      const n = openDeclItems(cust, true).length;
+      if (!n) return null;
+      const signedBefore = (cust.declarations || []).some(d => d.type !== 'inkoop');
+      return { n, kind: signedBefore ? 'update' : 'nieuw' };
+    }
+
+    function signBadgeHtml(cust, long) {
+      const s = signState(cust);
+      if (!s) return '';
+      const upd = s.kind === 'update';
+      const color = upd ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+      const title = upd ? s.n + ' nieuw product(en) nog niet getekend' : 'Nog geen verklaring getekend (' + s.n + ' product(en))';
+      const text = long ? (upd ? 'Update nodig: ' + s.n + ' nieuw' : 'Nog tekenen: ' + s.n) : s.n + (upd ? ' nieuw' : '');
+      return '<span title="' + escapeHtml(title) + '" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ' + color + '">\u270d\ufe0f ' + escapeHtml(text) + '</span>';
+    }
+
+    function updateSignBadge(cust) {
+      if (!cust) return;
+      document.querySelectorAll('#adminCustomerList .sign-badge').forEach(el => {
+        if (el.dataset.name === cust.name) el.innerHTML = signBadgeHtml(cust, false);
+      });
+    }
+
+    // Details rustig op de achtergrond laden, 4 tegelijk, zodat de icoontjes in de lijst verschijnen
+    async function loadSignBadges() {
+      const queue = adminCustomers.map(c => c.name).filter(n => n && !custData.has(n));
+      const worker = async () => { while (queue.length) { try { await loadCustomerDetail(queue.shift()); } catch (e) {} } };
+      await Promise.all([worker(), worker(), worker(), worker()]);
     }
 
     let declAanvraag = null;
@@ -2469,7 +2567,7 @@
     // --- TEMPLATES ------------------------------------------------------------
 
     async function loadTemplates() {
-      const response = await fetch(`${APPS_SCRIPT_URL}?action=getTemplates`);
+      const response = await fetch(`${APPS_SCRIPT_URL}?action=getTemplates${adminParam()}`);
       const data = await parseResponse(response);
       if (!data.success) { alert(data.error || 'Could not load templates'); return; }
       adminTemplates = data.templates || [];
@@ -2503,7 +2601,7 @@
       select.innerHTML = '';
       const customerLang = String(selectedCustomer?.language || '').toUpperCase().trim();
       const filtered = adminTemplates.filter(template => {
-        if (template.type !== type) return false;
+        if (template.type !== type && !(template.type === 'both' && (type === 'customer' || type === 'product'))) return false;
         const templateLang = String(template.language || '').toUpperCase().trim();
         return !templateLang || !customerLang || templateLang === customerLang;
       });
@@ -2577,7 +2675,7 @@
         })
         .join('\n');
       const soldItems = (customer?.allItems || customer?.items || [])
-        .filter(i => String(i.status || '').toLowerCase() === 'green')
+        .filter(i => String(i.status || '').toLowerCase() === 'green' && String(i.eol || '').toLowerCase() !== 'yes')
         .sort((a, b) => String(getSaleDate(b)).localeCompare(String(getSaleDate(a))))
         .map((i, idx) => {
           const date = getSaleDate(i) ? ` (${formatDate(getSaleDate(i))})` : '';
