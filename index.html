@@ -331,7 +331,7 @@
       </div>
 
       <div id="adminPane" class="p-4 sm:p-6 min-w-0 overflow-hidden">
-        <button type="button" onclick="toggleAdminSide(false)" class="sc-side-open items-center gap-2 h-9 px-3 mb-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold text-sm" title="Klantenlijst tonen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>Klanten</button>
+        <button type="button" onclick="toggleAdminSide(false)" class="sc-side-open items-center gap-2 h-9 px-3 mb-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold text-sm" title="Klantenlijst tonen"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>Overzicht</button>
         <button type="button" onclick="closeAdminPane()" aria-label="Sluiten" class="sc-pane-close w-10 h-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-2xl leading-none">&times;</button>
         <div id="adminEmptyState" class="h-full flex items-center justify-center text-left text-gray-400">
           <p class="mt-2 text-sm">Click a name on the left to view email and products.</p>
@@ -1596,6 +1596,7 @@
         button.addEventListener('click', () => {
           container.querySelectorAll('.sc-cust-active').forEach(b => b.classList.remove('sc-cust-active'));
           button.classList.add('sc-cust-active');
+          toggleAdminSide(true);   // klant opent direct in het volledige klantoverzicht
           openCustomerDetail(customer.name);
         });
         button.addEventListener('pointerenter', () => prefetchCustomer(customer.name));
@@ -1783,11 +1784,12 @@
       return (DECL_UI[l] || DECL_UI.EN)[key] || DECL_UI.EN[key] || key;
     }
 
-    function openDeclItems(cust, onlyUnsigned) {
+    // withSoldEol (admin): verkochte producten blijven tekenbaar, ook als ze op EOL staan
+    function openDeclItems(cust, onlyUnsigned, withSoldEol) {
       const declared = new Set();
       (cust.declarations || []).forEach(d => (d.barcodes || []).forEach(b => declared.add(String(b))));
       return (cust.allItems || cust.items || [])
-        .filter(i => String(i.eol || '').toLowerCase() !== 'yes')
+        .filter(i => String(i.eol || '').toLowerCase() !== 'yes' || (withSoldEol && parseFloat(i.salePrice) > 0))
         .filter(i => !onlyUnsigned || (i.barcode && !declared.has(String(i.barcode))))
         .sort((a, b) => (parseFloat(a.salePrice) > 0) - (parseFloat(b.salePrice) > 0));   // nog te koop eerst, daarna verkocht
     }
@@ -1841,7 +1843,7 @@
     // null = alles getekend; blauw = al eens getekend en alleen nieuwe items erbij; geel = al het andere (ook een mix)
     function signState(cust) {
       if (!cust) return null;
-      const items = openDeclItems(cust, true);
+      const items = openDeclItems(cust, true, true);
       if (!items.length) return null;
       const sold = items.filter(i => parseFloat(i.salePrice) > 0).length;
       const signedBefore = (cust.declarations || []).some(d => d.type !== 'inkoop');
@@ -1887,7 +1889,7 @@
       const items = declAanvraag
         ? declAanvraag.items.filter(i => i.inkoopprijs != null && i.status !== 'afgewezen')
             .map(i => ({ barcode: i.id, product: i.product, minPrice: 0, price: i.inkoopprijs, amount: i.inkoopprijs, inkoop: true }))
-        : openDeclItems(cust, declCustomerMode);
+        : openDeclItems(cust, declCustomerMode, !declCustomerMode);
       const list = document.getElementById('declItemList');
       list.innerHTML = '';
       list._lang = L;
